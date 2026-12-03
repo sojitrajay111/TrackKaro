@@ -4,6 +4,7 @@ import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BentoCard } from "@/components/ui/bento-card";
+import { StatTile } from "@/components/ui/page-header";
 import { CashBridgeChart, type MonthData } from "@/components/ui/cash-bridge-chart";
 import { CategoryDonut, CategoryLegend, buildCategorySplit } from "@/components/insights/spending-charts";
 import { RecordExpenseModal } from "@/components/ui/record-expense-modal";
@@ -382,6 +383,20 @@ export default function DashboardOverviewPage() {
         </div>
       </header>
 
+      {/* KPI row: four headline figures that count up (StatTile). */}
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile index={0} label="Balance" value={`₹${Math.round(totalBalance).toLocaleString("en-IN")}`} tone={totalBalance < 0 ? "bad" : undefined} note="All income minus spending" />
+        <StatTile index={1} label="Spent this month" value={`₹${Math.round(monthlySpent).toLocaleString("en-IN")}`} />
+        <StatTile index={2} label="Income this month" value={`₹${Math.round(monthlyIncome).toLocaleString("en-IN")}`} tone={monthlyIncome > 0 ? "good" : undefined} />
+        <StatTile
+          index={3}
+          label="Khata"
+          value={`₹${Math.round(willGet).toLocaleString("en-IN")}`}
+          tone={willGet > 0 ? "good" : undefined}
+          note={willGive > 0 ? `You owe ₹${Math.round(willGive).toLocaleString("en-IN")}` : "To receive"}
+        />
+      </dl>
+
       {/* 2. Main Bento Grid (`grid.ov-grid`) */}
       <div className="grid grid-cols-12 gap-5">
         {/* ROW 1 LEFT: Cash bridge (`ov-flow` - 8 cols) */}
@@ -427,13 +442,8 @@ export default function DashboardOverviewPage() {
               {[...budgetList].sort((x, y) => y.pct - x.pct).slice(0, 3).map((b) => {
                 const isOver = b.pct >= 90;
                 const isWarn = b.pct >= 70 && b.pct < 90;
-                const pillBg = isOver
-                  ? "bg-[#fae6e4] dark:bg-[#331518] text-[#d1495b] dark:text-[#ff9670]"
-                  : isWarn
-                  ? "bg-[#faeed7] dark:bg-[#332711] text-[#845b16] dark:text-[#f0c35a]"
-                  : "bg-[#e1f3ed] dark:bg-[#132d24] text-[#1f8366] dark:text-[#6cc7a2]";
-                const dotBg = isOver ? "bg-[#d1495b]" : isWarn ? "bg-[#cc8e2a]" : "bg-[#1f8366]";
-                const barFill = isOver ? "bg-[#e2683f]" : isWarn ? "bg-[#cb9233]" : "bg-[#1f8366]";
+                const pillBg = isOver ? "pill--bad" : isWarn ? "pill--amber" : "pill--good";
+                const toneVar = isOver ? "var(--bad)" : isWarn ? "var(--warn)" : "var(--good)";
 
                 return (
                   <Link
@@ -444,15 +454,15 @@ export default function DashboardOverviewPage() {
                   >
                     <div className="flex items-center justify-between text-[14px]">
                       <span className="font-extrabold text-foreground">{b.category}</span>
-                      <span className={`px-2.5 py-0.5 rounded-full text-[14px] font-bold flex items-center gap-1.5 ${pillBg}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${dotBg}`} />
+                      <span className={`pill ${pillBg}`}>
+                        <i />
                         {b.status.label}
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-[#e8e2d1] dark:bg-white/10 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[var(--well)] overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 ${barFill}`}
-                        style={{ width: `${b.pct}%` }}
+                        className="tk-grow-x h-full rounded-full"
+                        style={{ width: `${b.pct}%`, background: toneVar }}
                       />
                     </div>
                     <div className="flex items-center justify-between text-[14px] font-medium text-foreground-muted num">

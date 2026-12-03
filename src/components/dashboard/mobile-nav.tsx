@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSignOut } from "@/store/api/authApi";
 import { compactCount, useNavSections } from "./sidebar";
+import { OPEN_MOBILE_MENU_EVENT } from "./mobile-tabbar";
 
 /**
  * Phone / tablet navigation (below lg the sidebar is hidden): a menu button that slides the
@@ -16,6 +17,13 @@ export function MobileNav() {
   const pathname = usePathname();
   const { signOut } = useSignOut();
   const { sections, displayName, initials, user } = useNavSections();
+
+  // The bottom tab bar's "More" button opens this menu.
+  useEffect(() => {
+    const openMenu = () => setOpen(true);
+    window.addEventListener(OPEN_MOBILE_MENU_EVENT, openMenu);
+    return () => window.removeEventListener(OPEN_MOBILE_MENU_EVENT, openMenu);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -51,9 +59,16 @@ export function MobileNav() {
           <div className="flex items-center justify-between gap-2 pb-3">
             <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
               <span className="h-10 w-10 overflow-hidden rounded-[12px]">
-                <Image src="/logo.png" alt="" width={40} height={40} className="h-full w-full scale-[1.16] object-contain" />
+                <Image src="/logo.png" alt="" width={80} height={80} className="h-full w-full scale-[1.12] object-contain" unoptimized />
               </span>
-              <span className="text-[20px] font-extrabold tracking-[-0.03em] text-foreground">TrackKaro</span>
+              <Image
+                src="/logo-wordmark-light.png"
+                alt="TrackKaro"
+                width={886}
+                height={161}
+                className="h-[20px] w-auto object-contain"
+                unoptimized
+              />
             </Link>
             <button
               type="button"

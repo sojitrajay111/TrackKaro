@@ -13,18 +13,19 @@
   --fs-lg: 1.0625rem;
   --fs-xl: 1.125rem;
 
-  /* TrackKaro emerald (light): mint paper, white cards, deep forest ink, emerald actions. */
-  --bg: #eef5f0;
-  --glow-a: #cdeedd;
-  --glow-b: #e4f3ea;
-  --surface: #fbfefc;
-  --surface-2: #f1f8f3;
+  /* TrackKaro emerald (light): warm cream paper, cream cards, deep forest sidebar, emerald actions. */
+  --bg: #f8f5ec;
+  --glow-a: #e3efdf;
+  --glow-b: #f3ecdc;
+  --surface: #fffcf6;
+  --surface-2: #f5f1e6;
   --raised: #ffffff;
-  --well: #0b3b2a10;
-  --line: #0b3b2a1a;
-  --line-2: #0b3b2a33;
-  --shadow: 0 1px 0 #0b3b2a0a;
-  --shadow-pop: 0 24px 60px -18px #0b2a1f45, 0 2px 6px #0b2a1f12;
+  --well: #3c321e0f;
+  --line: #3c321e1a;
+  --line-2: #3c321e33;
+  --shadow: 0 1px 0 #3c321e0a;
+  --shadow-card: 0 1px 2px #3c321e0d, 0 12px 30px -20px #3c321e4d;
+  --shadow-pop: 0 2px 6px #3c321e14, 0 32px 70px -26px #3c321e66;
 
   --text: #0c1f17;
   --muted: #45594f;
@@ -34,14 +35,14 @@
   --primary-soft: #d6f3e5;
   --on-primary: #ffffff;
 
-  --side: #f8fcf9;
-  --on-side: #0c1f17;
-  --side-dim: #5b6f65;
-  --side-hover: #0b3b2a0d;
-  --side-soft: #10b98124;
-  --side-rim: #0b3b2a1a;
-  --side-pill: #064e3b;
-  --on-side-pill: #ecfdf5;
+  --side: #0d3b2c;
+  --on-side: #eaf6ef;
+  --side-dim: #a7c6b6;
+  --side-hover: #ffffff14;
+  --side-soft: #34d39926;
+  --side-rim: #ffffff17;
+  --side-pill: #c8f0dc;
+  --on-side-pill: #063a2a;
 
   --accent: #10b981;
   --on-accent: #032b1e;
@@ -73,7 +74,10 @@
   --side-w: 244px;
   --side-inset: 12px;
   --gutter: clamp(16px, 1.8vw, 30px);
-  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --t-fast: 160ms;
+  --t-base: 260ms;
+  --t-slow: 420ms;
 }
 
 :root[data-theme=dark] {
@@ -89,6 +93,7 @@
   --line-2: #ffffff26;
   --shadow: 0 1px 0 #ffffff08 inset;
   --shadow-pop: 0 24px 60px -18px #000000d0, 0 0 0 1px #ffffff12;
+  --shadow-card: 0 1px 0 #ffffff08 inset, 0 12px 30px -20px #000000b0;
 
   --text: #ecfff5;
   --muted: #a6c3b5;
@@ -98,7 +103,7 @@
   --primary-soft: #00df8124;
   --on-primary: #03140c;
 
-  --side: #09140f;
+  --side: #0a1d15;
   --on-side: #ecfff5;
   --side-dim: #8fae9f;
   --side-hover: #00df8112;
@@ -145,6 +150,7 @@
     --line-2: #ffffff26;
     --shadow: 0 1px 0 #ffffff08 inset;
     --shadow-pop: 0 24px 60px -18px #000000d0, 0 0 0 1px #ffffff12;
+    --shadow-card: 0 1px 0 #ffffff08 inset, 0 12px 30px -20px #000000b0;
 
     --text: #ecfff5;
     --muted: #a6c3b5;
@@ -154,7 +160,7 @@
     --primary-soft: #00df8124;
     --on-primary: #03140c;
 
-    --side: #09140f;
+    --side: #0a1d15;
     --on-side: #ecfff5;
     --side-dim: #8fae9f;
     --side-hover: #00df8112;
@@ -211,6 +217,7 @@
 
   --font-sans: var(--font);
   --font-mono: var(--mono);
+  --shadow-xs: var(--shadow-card);
 }
 
 *, :before, :after {
@@ -1299,3 +1306,113 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .switch::after { transition: none; }
 }
+
+
+/* ==========================================================================
+   UI refresh (UI_UX_PLAN.md): deep-green sidebar, page-enter stagger, card lift,
+   floating mobile tab bar. Visual only; reduced motion turns it all off.
+   ========================================================================== */
+
+/* Sidebar sits on deep green: re-point the colour tokens it already uses. */
+.tk-side {
+  --surface: var(--side);
+  --surface-2: #ffffff10;
+  --line: var(--side-rim);
+  --text: var(--on-side);
+  --muted: var(--side-dim);
+  --faint: var(--side-dim);
+  background: var(--side);
+  border-color: var(--side-rim);
+  box-shadow: var(--shadow-pop);
+}
+
+/* Page enter: each top-level block of a dashboard page rises in, 45ms apart. `backwards`
+   fill only, so nothing keeps a transform afterwards (fixed modals stay fixed). */
+.tk-main > div > :where(:not(.fixed):not([role="dialog"])) {
+  animation: tkRise var(--t-slow) var(--ease) backwards;
+}
+.tk-main > div > :nth-child(2) { animation-delay: 45ms; }
+.tk-main > div > :nth-child(3) { animation-delay: 90ms; }
+.tk-main > div > :nth-child(4) { animation-delay: 135ms; }
+.tk-main > div > :nth-child(5) { animation-delay: 180ms; }
+.tk-main > div > :nth-child(6) { animation-delay: 225ms; }
+.tk-main > div > :nth-child(n + 7) { animation-delay: 270ms; }
+
+/* Cards lift a touch on hover (mouse only). */
+@media (hover: hover) {
+  .tk-main :where(section, article, li, a, button).bg-surface.border:not(:disabled) {
+    transition: transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), background-color var(--t-fast) ease;
+  }
+  .tk-main :where(section, article).bg-surface.border:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-pop);
+  }
+}
+
+/* Buttons: a soft press. */
+.tk-main button:not(:disabled):active,
+.tk-mtab:active {
+  transform: scale(0.97);
+}
+
+/* Floating tab bar (phones and tablets, where the sidebar is hidden). */
+.tk-mtabs {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 22px;
+  background: var(--side);
+  box-shadow: var(--shadow-pop);
+  animation: tkRise var(--t-slow) var(--ease) backwards;
+}
+.tk-mtab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  height: 54px;
+  border-radius: 18px;
+  color: var(--side-dim);
+  font-size: 11px;
+  font-weight: 700;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease, transform var(--t-fast) ease;
+}
+.tk-mtab.is-active {
+  background: var(--side-pill);
+  color: var(--on-side-pill);
+}
+@media (min-width: 1024px) {
+  .tk-mtabs { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-main > div > *,
+  .tk-mtabs {
+    animation: none !important;
+  }
+  .tk-main :where(section, article).bg-surface.border:hover,
+  .tk-main button:active,
+  .tk-mtab:active {
+    transform: none !important;
+  }
+}
+
+/* Ticking something off (task done, entry settled): the box pops. */
+@keyframes tkCheckPop {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+input[type="checkbox"]:not(.switch):checked {
+  animation: tkCheckPop var(--t-base) var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"]:checked { animation: none !important; }
+}
+

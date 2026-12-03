@@ -10,6 +10,9 @@ import { RecordExpenseModal } from "@/components/ui/record-expense-modal";
 import { NewMenu } from "./new-menu";
 import { MobileNav } from "./mobile-nav";
 import { SearchPalette } from "./search-palette";
+import { useGetBudgetsQuery } from "@/store/api/budgetsApi";
+import { useGetTransactionsQuery } from "@/store/api/transactionsApi";
+import { fmtINR } from "@/lib/form";
 
 export function DashboardHeader() {
   const [showNotifications, setShowNotifications] = useState(false);
@@ -28,6 +31,25 @@ export function DashboardHeader() {
     };
     return d.toLocaleDateString("en-US", options);
   }, []);
+
+  // "This month" context line: budget left, or spent when no budgets are set.
+  const { data: budgets = [] } = useGetBudgetsQuery();
+  const { data: transactions = [] } = useGetTransactionsQuery();
+  const monthLine = useMemo(() => {
+    const d = new Date();
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const spent = transactions
+      .filter((t) => t.type === "expense" && t.date?.startsWith(ym))
+      .reduce((sum, t) => sum + t.amount, 0);
+    const limit = budgets.reduce((sum, b) => sum + (b.limit > 0 ? b.limit : 0), 0);
+    if (limit > 0) {
+      const left = limit - spent;
+      return left >= 0
+        ? { text: `${fmtINR(Math.round(left))} left this month`, tone: "good" as const }
+        : { text: `${fmtINR(Math.round(-left))} over budget`, tone: "bad" as const };
+    }
+    return spent > 0 ? { text: `${fmtINR(Math.round(spent))} spent this month`, tone: "muted" as const } : null;
+  }, [budgets, transactions]);
 
   // Listen for ⌘K or Ctrl+K
   useEffect(() => {
@@ -55,7 +77,7 @@ export function DashboardHeader() {
               className="lg:hidden flex items-center justify-center w-9 h-9 overflow-hidden rounded-[11px] shrink-0 shadow-xs"
               aria-label="TrackKaro Overview"
             >
-              <Image src="/logo.png" alt="" width={40} height={40} className="h-full w-full scale-[1.16] object-contain" />
+              <Image src="/logo.png" alt="" width={80} height={80} className="h-full w-full scale-[1.12] object-contain" unoptimized />
             </Link>
 
             {/* Kesta Finder Button (⌘K) */}
@@ -95,6 +117,20 @@ export function DashboardHeader() {
               <span className="w-2 h-2 rounded-full bg-[#1f8366] inline-block animate-pulse" />
               <span>{todayText || "Tue, Oct 20"}</span>
             </div>
+
+            {/* This month at a glance */}
+            {monthLine && (
+              <div
+                className="hidden xl:inline-flex items-center gap-2 h-11 px-3.5 rounded-full bg-surface border border-border text-[14px] font-bold shadow-xs num"
+                title="This month"
+              >
+                <span
+                  className="w-2 h-2 rounded-full inline-block"
+                  style={{ background: monthLine.tone === "bad" ? "var(--bad)" : monthLine.tone === "good" ? "var(--good)" : "var(--faint)" }}
+                />
+                <span className={monthLine.tone === "bad" ? "text-[var(--bad)]" : "text-foreground"}>{monthLine.text}</span>
+              </div>
+            )}
 
             {/* Theme Toggle Button */}
             <ThemeToggle className="inline-flex h-11 w-11 items-center justify-center rounded-[14px] border border-border bg-surface text-foreground-sub shadow-xs transition hover:text-foreground hover:bg-surface-muted" />

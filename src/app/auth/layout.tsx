@@ -27,9 +27,17 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         />
         <Link href="/" className="relative flex items-center gap-2.5" aria-label="TrackKaro home">
           <span className="h-10 w-10 overflow-hidden rounded-[12px] shadow-[0_4px_14px_-4px_rgba(0,0,0,0.4)]">
-            <Image src="/logo.png" alt="" width={40} height={40} priority className="h-full w-full scale-[1.16] object-contain" />
+            <Image src="/logo.png" alt="" width={80} height={80} priority className="h-full w-full scale-[1.12] object-contain" unoptimized />
           </span>
-          <span className="text-[20px] font-extrabold tracking-[-0.03em]">TrackKaro</span>
+          <Image
+            src="/logo-wordmark-light.png"
+            alt="TrackKaro"
+            width={886}
+            height={161}
+            className="h-[22px] w-auto object-contain"
+            priority
+            unoptimized
+          />
         </Link>
 
         <div className="relative mt-auto max-w-md">
@@ -62,9 +70,24 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2 lg:invisible" aria-label="TrackKaro home">
             <span className="h-9 w-9 overflow-hidden rounded-[11px]">
-              <Image src="/logo.png" alt="" width={36} height={36} className="h-full w-full scale-[1.16] object-contain" />
+              <Image src="/logo.png" alt="" width={72} height={72} className="h-full w-full scale-[1.12] object-contain" unoptimized />
             </span>
-            <span className="text-[18px] font-extrabold tracking-[-0.03em] text-foreground">TrackKaro</span>
+            <Image
+              src="/logo-wordmark.png"
+              alt="TrackKaro"
+              width={886}
+              height={161}
+              className="h-[20px] w-auto object-contain dark:hidden"
+              unoptimized
+            />
+            <Image
+              src="/logo-wordmark-light.png"
+              alt="TrackKaro"
+              width={886}
+              height={161}
+              className="hidden h-[20px] w-auto object-contain dark:block"
+              unoptimized
+            />
           </Link>
           <div className="flex items-center gap-2">
             <Link href="/" className="inline-flex h-10 items-center gap-1.5 rounded-[12px] px-3 text-[14px] font-bold text-foreground-muted transition hover:bg-surface hover:text-foreground">

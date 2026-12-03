@@ -87,7 +87,7 @@ export function OfflineSync() {
 
   if (online && !pending && !synced) return null;
   return (
-    <div role="status" className="tk-pop fixed bottom-4 left-1/2 z-[230] -translate-x-1/2 rounded-full border border-border bg-[var(--toast)] px-4 py-2 text-[14px] font-bold text-[var(--on-toast)] shadow-[var(--shadow-pop)]">
+    <div role="status" className="tk-pop fixed bottom-24 lg:bottom-4 left-1/2 z-[230] -translate-x-1/2 rounded-full border border-border bg-[var(--toast)] px-4 py-2 text-[14px] font-bold text-[var(--on-toast)] shadow-[var(--shadow-pop)]">
       {!online
         ? `You're offline${pending ? ` · ${pending} waiting to sync` : ". Changes will sync when you're back online."}`
         : syncing

@@ -324,12 +324,20 @@ export function DashboardSidebar() {
         >
           {/* App logo (same artwork as the TrackKaro app icon); scaled to trim its transparent margin. */}
           <span className="flex h-10 w-10 shrink-0 select-none items-center justify-center overflow-hidden rounded-[12px] shadow-[0_4px_14px_-4px_#04785766]">
-            <Image src="/logo.png" alt="" width={48} height={48} priority className="h-full w-full scale-[1.16] object-contain" />
+            <Image src="/logo.png" alt="" width={96} height={96} priority className="h-full w-full scale-[1.12] object-contain" unoptimized />
           </span>
           {!isCollapsed && (
             <span className="tk-side-text flex min-w-0 flex-col">
-              <span className="text-[22px] font-extrabold leading-tight tracking-[-0.03em] text-foreground">TrackKaro</span>
-              <span className="truncate text-[13px] font-semibold text-foreground-muted">Personal Finance</span>
+              <Image
+                src="/logo-wordmark-light.png"
+                alt="TrackKaro"
+                width={886}
+                height={161}
+                className="h-[20px] w-auto self-start object-contain"
+                priority
+                unoptimized
+              />
+              <span className="mt-0.5 truncate text-[12px] font-semibold text-foreground-muted">Personal Finance</span>
             </span>
           )}
         </Link>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CountUp } from "./count-up";
 
 /** Kesta page header: breadcrumb, 30–38px title, 16px summary line, actions on the right. */
 export function PageHeader({ section, title, summary, actions }: { section: string; title: string; summary?: ReactNode; actions?: ReactNode }) {
@@ -39,7 +40,7 @@ export function StatTile({
     <div className="tk-pop min-w-0 rounded-[16px] border border-border bg-surface px-4 py-3 shadow-xs" style={{ animationDelay: `${index * 0.05}s` }}>
       <dt className="truncate text-[14px] font-bold text-foreground-muted">{label}</dt>
       <dd className="mt-0.5 truncate text-[clamp(1.25rem,2vw,1.625rem)] font-extrabold tracking-[-0.03em] num" style={{ color: color ?? "var(--text)" }}>
-        {value}
+        <CountUp value={value} />
       </dd>
       {note && <p className="truncate text-[13px] font-semibold text-foreground-muted">{note}</p>}
     </div>

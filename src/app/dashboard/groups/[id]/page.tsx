@@ -654,7 +654,7 @@ export default function GroupDetailPage() {
       {toast && (
         <div
           role="status"
-          className="tk-pop fixed bottom-6 left-1/2 z-[220] -translate-x-1/2 rounded-[14px] bg-[var(--primary)] px-4 py-2.5 text-[15px] font-bold text-[var(--on-primary)] shadow-[var(--shadow-pop)]"
+          className="tk-pop fixed bottom-24 lg:bottom-6 left-1/2 z-[220] -translate-x-1/2 rounded-[14px] bg-[var(--primary)] px-4 py-2.5 text-[15px] font-bold text-[var(--on-primary)] shadow-[var(--shadow-pop)]"
         >
           {toast}
         </div>
