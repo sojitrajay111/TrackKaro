@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Geist_Mono, Manrope } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -12,7 +12,12 @@ import { SITE } from "@/lib/site";
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
   display: "swap",
 });
 
@@ -43,15 +48,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const saved = (await cookies()).get("theme")?.value;
   const dataTheme = saved === "dark" || saved === "light" ? saved : undefined;
   return (
-    <html lang="en" className={`${manrope.variable} h-full`} data-theme={dataTheme} suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Geist+Mono:wght@400..700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${manrope.variable} ${geistMono.variable} h-full`} data-theme={dataTheme} suppressHydrationWarning>
       <body className={`${manrope.className} flex min-h-full flex-col antialiased`}>
         <ThemeProvider>
           <StoreProvider>
