@@ -118,6 +118,11 @@ export const authApi = apiSlice.injectEndpoints({
       },
     }),
 
+    // Deletes the account itself. The caller signs out afterwards (see useDeleteAccount).
+    deleteAccount: builder.mutation<{ success: boolean }, { password: string }>({
+      query: (body) => ({ url: "/account", method: "DELETE", body }),
+    }),
+
     updateProfile: builder.mutation<User, UpdateProfileRequest>({
       query: (body) => ({
         url: "/users/me",
@@ -158,6 +163,7 @@ export const {
   useLogoutMutation,
   useLogoutAllMutation,
   useDeleteAllDataMutation,
+  useDeleteAccountMutation,
   useForgotPasswordMutation,
   useResetPasswordMutation,
   useUpdateProfileMutation,

@@ -153,10 +153,8 @@ export default function DealsPage() {
     setTimeout(() => setCopiedCoupon(null), 2000);
   };
 
-  // Open the store's own product page (dealUrl is already unpacked from the affiliate wrapper)
-  // and record the click in the background. The Cuelinks redirect the click endpoint returns
-  // currently lands on cuelinks.com/broken-links for every store (channel not recognised), so it
-  // isn't used until that account is fixed.
+  // Open the link the backend sent (the store's page, or an affiliate link for approved stores)
+  // and record the click in the background.
   const openDeal = (deal: Deal) => {
     const url = deal.dealUrl || deal.sourceUrl;
     if (!url) return;

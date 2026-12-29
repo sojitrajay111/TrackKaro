@@ -13,10 +13,10 @@ The website shares the same high-performance **NestJS + MongoDB** backend (`../T
 ### 1. Marketing & Onboarding
 - **Modern Landing Page**: Live-styled product previews, interactive feature breakdown, 4-step "How It Works" guide, money management comparisons, and searchable FAQs.
 - **Split-Screen Authentication**: Secure login, account registration, and OTP password recovery.
-- **Adaptive Theming**: Seamless Light and Dark modes powered by `next-themes` with zero flicker on initial load.
+- **Adaptive Theming**: Seamless Light and Dark modes from a cookie-based theme provider, with zero flicker on initial load.
 
 ### 2. Comprehensive Financial Dashboard
-- **Overview & Cash Bridge**: Interactive visual breakdown of monthly cash flow (money in vs. money out), top spending categories, and a 14-day upcoming commitments timeline.
+- **Overview & Cash Bridge**: Headline figures (balance, spent, income, khata) that count up, an interactive visual breakdown of monthly cash flow (money in vs. money out), top spending categories, and a 14-day upcoming commitments timeline.
 - **Expense Tracking & AI Entry**: Filter transactions by period, category, and payment method. Add transactions manually, via smart AI natural-language input, voice dictation, or receipt image scans.
 - **Category Budgets**: Set and monitor monthly spending caps with dynamic health indicators, 80%/100% threshold alerts, and instant category drill-downs.
 - **Digital Khata Ledger**: Peer-to-peer credit/debit tracking ("You Will Get" vs. "You Will Give"), full customer transaction histories, bulk settlements, and instant WhatsApp / printable PDF statement exports.
@@ -25,8 +25,8 @@ The website shares the same high-performance **NestJS + MongoDB** backend (`../T
 
 ### 3. Planner, Smart Tasks & Time Scheduling
 - **Task Management**: Create, edit, complete, and delete tasks with priority levels (**Low**, **Medium**, **High**) and rich notes.
-- **Precise Due Time Selection**: Support for scheduled task times (`dueTime`) across both task creation and editing. Includes instant preset chips (**Morning 09:00 AM**, **Afternoon 02:00 PM**, **Evening 06:00 PM**, **Night 09:00 PM**), custom time picking, and single-tap clear (`✕`).
-- **Voice Task Dictation**: Speak natural-language tasks (e.g., *"Remind me tomorrow at 4:55 PM to pay electricity bill"*); title, date, time, and priority are extracted automatically into the planner.
+- **Precise Due Time Selection**: An optional time (`dueTime`) when adding or editing a task, using the browser's time picker.
+- **Tasks from the Assistant**: Say or type *"Remind me tomorrow at 4:55 PM to pay electricity bill"* in the AI Assistant, and it adds the task with its date and time. The task form itself has no voice input.
 - **Interactive Calendar & Agenda**: Unified month grid showing spending, bills, renewals, and tasks. Day agendas highlight task times with dedicated clock badges (`05:00 PM`).
 
 ### 4. AI Financial Assistant & Live Deals
@@ -46,7 +46,7 @@ The website shares the same high-performance **NestJS + MongoDB** backend (`../T
 | **Core UI** | [React 19](https://react.dev/), [TypeScript 5](https://www.typescriptlang.org/) |
 | **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) with CSS variables design tokens |
 | **State & Data Fetching** | [Redux Toolkit](https://redux-toolkit.js.org/) + [RTK Query](https://redux-toolkit.js.org/rtk-query/overview) |
-| **Theming** | [next-themes](https://github.com/pacocoursey/next-themes) (Light / Dark / System) |
+| **Theming** | Custom provider with a `theme` cookie (Light / Dark / System). `next-themes` is still in `package.json` but unused |
 | **Icons** | Custom Lucide / Heroicons / SVG icon sets |
 | **Backend API** | NestJS + MongoDB REST API (`../TrackKaro-backend`) |
 
@@ -75,10 +75,19 @@ Create a `.env.local` file in the root directory:
 
 ```env
 # Backend API Base URL
-NEXT_PUBLIC_API_URL=http://localhost:3000/api
+# (the backend's default port is 4000; if unset, the hosted backend is used)
+NEXT_PUBLIC_API_URL=http://localhost:4000
 
 # Support contact email
 NEXT_PUBLIC_SUPPORT_EMAIL=support@trackkaro.com
+
+# Optional: site address, privacy email, Instagram and store links.
+# A store counts as live only when its URL is set.
+NEXT_PUBLIC_SITE_URL=
+NEXT_PUBLIC_PRIVACY_EMAIL=
+NEXT_PUBLIC_INSTAGRAM_URL=
+NEXT_PUBLIC_GOOGLE_PLAY_URL=
+NEXT_PUBLIC_APP_STORE_URL=
 ```
 
 ### 3. Development Server
@@ -132,11 +141,14 @@ trackkaro-website/
 │   │   └── page.tsx              # Public Landing Page
 │   ├── components/               # Modular domain & UI components
 │   │   ├── dashboard/            # Shell, Navigation, Search, Header
-│   │   ├── expenses/             # Transaction forms & category pickers
-│   │   ├── groups/               # Group cards & split modals
-│   │   ├── khata/                # Ledger drawers & settlement tools
-│   │   ├── marketing/            # Landing page sections & FAQ
-│   │   ├── planner/              # Task, reminder & subscription forms
+│   │   ├── deals/                # Deal detail drawer
+│   │   ├── expenses/             # Transaction detail & budget limit modal
+│   │   ├── groups/               # Group drawer & modals
+│   │   ├── insights/             # Spending charts
+│   │   ├── khata/                # Ledger drawer
+│   │   ├── marketing/            # Scroll-reveal animation
+│   │   ├── planner/              # Task, bill, subscription & transaction forms
+│   │   ├── sections/             # Landing page sections & FAQ
 │   │   └── ui/                   # Skeletons, modals, segmented inputs
 │   ├── lib/                      # Utilities (money, date, validation, offline)
 │   └── store/                    # Redux store & RTK Query endpoint slices

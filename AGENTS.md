@@ -73,14 +73,17 @@ src/
 │   ├── expenses/             # Transaction forms, category pickers, filters
 │   ├── groups/               # Group cards, member standings, split logic
 │   ├── khata/                # Customer drawer, settle modal, statement generator
-│   ├── marketing/            # Landing page hero, feature cards, FAQ, testimonials
+│   ├── deals/                # Deal detail drawer
+│   ├── insights/             # Spending charts
+│   ├── marketing/            # Scroll-reveal animation
+│   ├── sections/             # Landing page hero, features, how it works, comparison, FAQ
 │   ├── planner/              # Task forms, reminder forms, subscription forms
 │   ├── ui/                   # Skeletons, modals, segmented controls, inputs
-│   └── theme-provider.tsx    # Next-themes wrapper (system/light/dark)
+│   └── theme-provider.tsx    # Theme cookie provider (system/light/dark)
 ├── lib/                      # Pure utilities (money, date, form, offline sync, api)
 └── store/                    # Redux store & RTK Query slices
     ├── api/                  # Injected API endpoints per domain
-    └── slices/               # UI-only slices (auth, offline queue, settings)
+    └── slices/               # authSlice (the offline queue lives in localStorage, see lib/offline-queue.ts)
 ```
 
 ---
@@ -99,13 +102,18 @@ src/
   - `tasksApi.ts` — Planner tasks with `dueDate`, `dueTime`, `priority`, and status
   - `dealsApi.ts` — Live product discovery, wishlist, search paging
   - `assistantApi.ts` — AI financial recommendations and natural-language prompt handling
-  - `authApi.ts` — Sessions, login, signup, token refreshes, GDPR account deletion
+  - `authApi.ts` — Sessions, login, signup, token refreshes, clear all data (`DELETE /account/data`)
   - `notificationsApi.ts` — In-app alerts and notifications
 - **Cross-domain cache invalidation:** A mutation in one domain invalidates related tags across domains (e.g. confirming a group expense invalidates `Groups`, `Transactions`, and `Budgets`).
 
-### 3.2 Offline Sync Support (`src/lib/offline/`)
+### 3.2 Offline Sync Support (`src/lib/offline-queue.ts`)
 - When offline, web mutations for **transactions**, **khata entries**, and **group expenses** are queued in local browser storage.
 - When connection resumes, pending items are dispatched sequentially and the cache is updated. A non-intrusive status banner notifies the user of sync status.
+
+---
+
+### 3.3 Not yet matched to the backend (Dec 2026)
+- **`Idempotency-Key`:** the app sends one with each queued write, so a retry can't create a duplicate; the website doesn't.
 
 ---
 
@@ -122,7 +130,7 @@ src/
   - Borders: `var(--border)`, `var(--border-subtle)`
   - Text: `var(--foreground)`, `var(--muted)`
   - Status: `var(--good)` (Green), `var(--warning)` (Amber), `var(--bad)` / `var(--rose)` (Red)
-- **Theme Transitions:** Dark and Light themes are managed via `next-themes`. Avoid inline hardcoded hex values (`#FFFFFF` or `#000000`).
+- **Theme Transitions:** Dark and Light themes are managed by our own provider (`src/components/theme-provider.tsx`, a `theme` cookie read on the server). Avoid inline hardcoded hex values (`#FFFFFF` or `#000000`).
 - Ensure no layout shift or flash of unstyled theme on page load.
 
 ### 4.3 UI & UX Standards
@@ -135,7 +143,7 @@ src/
 - Planner tasks support:
   - Title & Notes
   - Due Date (`YYYY-MM-DD`)
-  - Due Time (`dueTime`, e.g., `"05:00 PM"`, `"14:30"`)
+  - Due Time (`dueTime`, 24-hour `"14:30"`, the only format the API accepts; show it with `formatTaskTime`)
   - Priority (`low`, `medium`, `high`)
   - Status (`todo`, `done`)
 - Changes to task models must maintain strict parity between the web dashboard and mobile app (`../TrackKaro`).

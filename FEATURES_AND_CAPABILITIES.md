@@ -2,12 +2,18 @@
 
 Everything you can do on the **TrackKaro website**: the public marketing site and the signed-in web dashboard (`/dashboard`). The mobile app has its own list in [`../TrackKaro/FEATURES_AND_CAPABILITIES.md`](../TrackKaro/FEATURES_AND_CAPABILITIES.md), and the differences between the two are tracked in [`../APP_VS_WEBSITE_GAPS.md`](../APP_VS_WEBSITE_GAPS.md).
 
-**Last checked against the code:** 26 Oct 2026. The website and the app use the same backend and account, so a change made in one shows up in the other.
+**Last checked against the code:** 29 Dec 2026. The website and the app use the same backend and account, so a change made in one shows up in the other.
 
-## ✨ New: voice reminders & smart task time
+## ✨ New look (Nov–Dec 2026)
 
-- **Voice task parsing:** Type or say *"remind me tomorrow at 4:55 PM to pay the pizza bill"* in the AI Assistant, or dictate a task using the microphone in the mobile app's Task sheet. TrackKaro parses the task title, date, time, and priority automatically (AI-driven with fallback rules), scheduling it directly into Tasks and the Calendar.
-- **Precise time selection & presets:** Tasks support full due time (`dueTime`) selection across both creation and editing. Includes instant preset shortcuts (**Morning 09:00 AM**, **Afternoon 02:00 PM**, **Evening 06:00 PM**, **Night 09:00 PM**), custom time picking, and 1-tap time clearing.
+- Warm cream page, deep-green sidebar and softer cards. The plan and progress are in [`UI_UX_PLAN.md`](UI_UX_PLAN.md).
+- **Headline figures** on the Overview (balance, spent, income, khata) that count up.
+- **Floating tab bar on phones:** Home, Expenses, Khata, Calendar and More.
+
+## ✨ Voice reminders & task times
+
+- **Voice task parsing:** Type or say *"remind me tomorrow at 4:55 PM to pay the pizza bill"* in the AI Assistant. TrackKaro works out the task's title, date and time automatically (AI-driven with fallback rules), scheduling it directly into Tasks and the Calendar.
+- **Task times:** add an optional time when you create or edit a task.
 - **Calendar & Agenda time badges:** Scheduled tasks render with an emerald clock badge and formatted time (`05:00 PM`) in day agendas and overview lists.
 
 ---
@@ -58,7 +64,8 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
 - **Sidebar** in two groups:
   - **Money:** Overview, Expenses, Khata Ledger, Split Groups, Budgets, Live Deals.
   - **Studio:** Bills, Subscriptions, AI Assistant, Tasks, Calendar.
-  - Settings sits at the bottom. The sidebar collapses, and phones get a mobile menu instead.
+  - Settings sits at the bottom. The sidebar collapses, and phones get a floating tab bar (Home, Expenses, Khata, Calendar) with the full menu under **More**.
+- **Month summary in the top bar** on wide screens: what's left this month, or what you've spent if you have no budgets.
 - **"+ New" menu** with keyboard shortcuts:
   - **E** expense, **I** money in;
   - **B** bill, **S** subscription, **T** task;
@@ -72,6 +79,7 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
 
 `/dashboard`
 
+- **Headline figures:** balance, spent this month, income this month and khata to receive.
 - **This month:** where your spending went, by category, in a chart that fits any screen size.
 - **Cash bridge:** money in versus money out for the month.
 - **Next two weeks:** bills, renewals, tasks and khata dues together, 4 at a time, with **+N more in calendar**.
@@ -138,9 +146,10 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
   - **Suggested payments,** with a **Simplify debts** switch that only the owner can change:
     - On (the default) shows the fewest payments.
     - Off shows what each pair of people owes each other.
-  - **Settle up** between members.
+  - **Settle up** between members: records the payment; it doesn't open a UPI app.
   - **Activity:** every expense and settlement, newest first, with search.
   - **Invite code** to share.
+  - Only the group's owner or the person who added an expense can change it. Others see a note instead of Edit and Delete.
 - **Confirm group expenses:** add your share of each group expense to your own spending, in the category you choose. Adding and removing are animated.
 
 ## 9. Bills
@@ -166,13 +175,8 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
 `/dashboard/tasks`
 
 - **Full task lifecycle:** Add, edit, complete (`todo`/`done`), and delete tasks.
-- **Due dates & precise times:** Due date with optional due time (`dueTime`, e.g. `"05:00 PM"`).
-- **Time selection & preset chips:**
-  - Works across both **creating a new task** and **editing an existing task**.
-  - One-tap quick presets: **Morning (09:00 AM)**, **Afternoon (02:00 PM)**, **Evening (06:00 PM)**, **Night (09:00 PM)**.
-  - Interactive custom time picker (hours, minutes in 5-min intervals, AM/PM).
-  - Single-tap clear (`✕`) to remove time without deleting the task.
-- **Voice natural-language parsing:** Dictate task descriptions (e.g. *"Call insurance agent tomorrow at 4 pm"*); title, due date, due time, and priority are extracted automatically.
+- **Due date and optional time,** using the browser's date and time pickers, when adding or editing.
+- **By voice or in a sentence:** use the [AI Assistant](#14-ai-assistant) ("remind me to call the insurance agent tomorrow at 4 pm"). The task form itself has no voice input.
 - **Priorities & notes:** Priority chips (**Low**, **Medium**, **High**) with semantic accent colors, plus optional detailed notes.
 - **Smart sorting:** Tasks are sorted chronologically by `${dueDate}${dueTime}`.
 - **Overview & Calendar integration:** Open tasks appear in the Overview ("Next two weeks" / "Coming Up") and on the Calendar day agenda with time badges.
@@ -203,9 +207,9 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
 - **Deal detail drawer:**
   - a price breakdown;
   - a **"Should you buy this?"** check against your real spending, budget and balance;
-  - **price alerts** and **share**;
+  - **price alerts** and **share** (prices are checked once a day; the notification appears in the app and in the website's notifications);
   - a link to the store's page.
-- Store links open the store directly, and the click is recorded. Affiliate links are switched off until the Cuelinks channel is fixed.
+- Store links open the store directly, and the click is recorded. It can be an affiliate link, but only for approved stores and only once that's switched on.
 
 ## 14. AI Assistant
 
@@ -235,6 +239,7 @@ The settings sections stay in a sticky menu as you scroll:
   - **JSON backup**;
   - **Clear all data,** where you type DELETE to confirm;
   - **log out of all devices**.
+  - **delete your account**, after entering your password.
 - **Replay the welcome tour.**
 - **Contact support:** opens an email to support@trackkaro.com (set by `NEXT_PUBLIC_SUPPORT_EMAIL`).
 - **About:** version (TrackKaro v1.0.0 · Web Edition), Privacy and Terms.
@@ -267,17 +272,17 @@ These work differently from the app because of what browsers allow:
 |---|---|---|
 | Marketing | Landing page, FAQ, Terms, Privacy, light/dark | `/`, `/terms`, `/privacy` |
 | Sign in | Split-screen login, sign-up, password reset | `/auth/*` |
-| Shell | Sidebar, mobile menu, "+ New" with shortcuts, ⌘K search, tour | Every dashboard page |
-| Overview | This month chart, cash bridge, next two weeks, khata, budgets, deals by category | `/dashboard` |
+| Shell | Sidebar, phone tab bar, "+ New" with shortcuts, ⌘K search, tour | Every dashboard page |
+| Overview | Headline figures, this month chart, cash bridge, next two weeks, khata, budgets, deals by category | `/dashboard` |
 | Expenses | Search/filter, add (manual, AI, voice, scan), edit, delete, `?category=` | `/dashboard/expenses` |
 | Budgets | Daily and category charts, limits with −/+, tap to see payments, oldest dues | `/dashboard/spending` |
 | Khata | Totals, ledgers, settle all, edit, WhatsApp, call, statements | `/dashboard/khata` |
 | Split Groups | 4 split types, bill scan, Simplify debts on/off, settle up, confirmations | `/dashboard/groups` |
 | Bills | Repeats, roll forward, undo, mark paid | `/dashboard/reminders` |
 | Subscriptions | Renewals and totals | `/dashboard/subscriptions` |
-| **Voice reminders (new)** | Voice-to-task parsing in Assistant & Task modal auto-fills title, date, time and priority | `/dashboard/assistant`, `/dashboard/tasks` |
-| Tasks | Add/edit with due dates, precise time selection, preset chips, agenda time badges, priorities, notes | `/dashboard/tasks` |
+| Voice reminders | Say or type a reminder in the Assistant and it becomes a task with its date and time | `/dashboard/assistant` |
+| Tasks | Add/edit with due dates, times, agenda time badges, priorities, notes | `/dashboard/tasks` |
 | Calendar | Month grid, hover previews, add to a day, mark paid | `/dashboard/calendar` |
 | Deals | Live search, lazy loading with prefetch, filters, wishlist, detail, buy check, alerts | `/dashboard/deals` |
 | AI Assistant | Chat, prompts, voice | `/dashboard/assistant` |
-| Settings | Profile, theme, language, notifications, PDF report, JSON backup, clear data, log out everywhere | `/dashboard/settings` |
+| Settings | Profile, theme, language, notifications, PDF report, JSON backup, clear data, delete account, log out everywhere | `/dashboard/settings` |

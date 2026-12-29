@@ -242,6 +242,8 @@ export type SplitType = 'equal' | 'shares' | 'exact' | 'percentage';
 
 export type GroupExpense = {
   id: string;
+  /** False when only the group owner or the person who added it may change it. */
+  canEdit?: boolean;
   groupId: string;
   title: string;
   totalAmount: number;

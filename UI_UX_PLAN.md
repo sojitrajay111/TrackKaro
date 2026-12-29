@@ -28,6 +28,8 @@
 - New KPI row under the greeting: Balance, Spent this month, Income this month, Khata (to receive, with "you owe" note). Figures count up.
 - Budget rows use theme pills and colours (no more hard-coded hex), and bars grow in.
 
+**29 Dec 2026: status check.** No website commits since 3 Dec, so the phases above are still the latest work.
+
 **Next:** Phase 4 — Expenses, then Calendar, Khata, Groups, Budgets, Bills/Subscriptions/Tasks, Deals, Assistant, Settings.
 
 ## 1. What we're taking from Tendly

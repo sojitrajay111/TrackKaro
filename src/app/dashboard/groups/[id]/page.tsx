@@ -533,7 +533,11 @@ export default function GroupDetailPage() {
         onClose={() => setViewOpen(false)}
         label={viewing?.title ?? "Expense"}
         footer={
-          viewing && (
+          viewing && viewing.canEdit === false ? (
+            <p className="text-[14px] font-[650] text-foreground-muted">
+              Only the group owner or the person who added this can change it.
+            </p>
+          ) : viewing && (
             <>
               {!viewing.isSettlement && (
                 <button

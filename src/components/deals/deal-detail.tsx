@@ -3,11 +3,13 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Drawer } from "@/components/ui/drawer";
+import { getDealAffordability } from "@/lib/deal-affordability";
 import { resolveDealProductImage } from "@/lib/deal-images";
 import { useGetBudgetsQuery } from "@/store/api/budgetsApi";
 import { useSetDealAlertMutation } from "@/store/api/dealsApi";
+import { useGetRemindersQuery } from "@/store/api/remindersApi";
 import { useGetTransactionsQuery } from "@/store/api/transactionsApi";
-import type { CategoryName, Deal } from "@/store/types";
+import type { Deal } from "@/store/types";
 
 const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80";
@@ -15,18 +17,6 @@ const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1695048133142-1a20484d
 /** Decode HTML entities marketplaces leave in titles (same as the app's cleanDealProductTitle). */
 const cleanTitle = (raw: string) =>
   (raw || "").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-
-/** Which spending category a purchase would land in (same mapping as the app). */
-function expenseCategoryFor(dealCategory?: string): CategoryName {
-  const l = (dealCategory || "").toLowerCase();
-  if (l.includes("food") || l.includes("dining") || l.includes("restaurant")) return "Food";
-  if (l.includes("travel") || l.includes("flight") || l.includes("hotel")) return "Travel";
-  if (l.includes("bill") || l.includes("recharge")) return "Bills";
-  if (l.includes("entertainment") || l.includes("movie") || l.includes("ott")) return "Entertainment";
-  if (l.includes("grocer") || l.includes("kirana")) return "Groceries";
-  if (l.includes("health") || l.includes("medicine")) return "Health";
-  return "Shopping";
-}
 
 function ago(iso?: string) {
   if (!iso) return null;
@@ -108,46 +98,14 @@ function DealBody({ deal }: { deal: Deal }) {
   const [src, setSrc] = useState(() => resolveDealProductImage(deal.title, deal.category, deal.imageUrl));
   const { data: transactions = [] } = useGetTransactionsQuery();
   const { data: budgets = [] } = useGetBudgetsQuery();
+  const { data: reminders = [] } = useGetRemindersQuery();
 
   const price = deal.finalPrice || deal.currentPrice;
   const discount = Math.max(0, deal.originalPrice - deal.currentPrice);
   const otherOff = Math.max(0, deal.currentPrice + (deal.deliveryCharge || 0) - price);
   const checked = useMemo(() => ago(deal.verifiedAt), [deal.verifiedAt]);
 
-  // Affordability from the user's real data: this month's spend in the category, its budget, balance.
-  const money = useMemo(() => {
-    const cat = expenseCategoryFor(deal.category);
-    const now = new Date();
-    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    let spent = 0;
-    let income = 0;
-    let expense = 0;
-    for (const t of transactions) {
-      if (t.type === "income") income += t.amount;
-      else {
-        expense += t.amount;
-        if (t.category === cat && t.date?.startsWith(ym)) spent += t.amount;
-      }
-    }
-    const limit = budgets.find((b) => b.category === cat)?.limit;
-    const left = limit != null ? limit - spent : null;
-    const balance = income - expense;
-    let wait = false;
-    let reason: string;
-    if (deal.purchaseCheck) {
-      wait = deal.purchaseCheck.status === "WAIT";
-      reason = deal.purchaseCheck.reason;
-    } else if (left != null && price > left) {
-      wait = true;
-      reason = left > 0 ? `This is more than the ${inr(left)} left in your ${cat} budget this month.` : `Your ${cat} budget for this month is already used up.`;
-    } else if (price > balance) {
-      wait = true;
-      reason = "This costs more than your current balance.";
-    } else {
-      reason = left != null ? `Fits in your ${cat} budget — ${inr(left - price)} would still be left this month.` : `You have no ${cat} budget set; this is ${Math.round((price / Math.max(balance, 1)) * 100)}% of your balance.`;
-    }
-    return { cat, spent, limit, left, balance, wait, reason };
-  }, [transactions, budgets, deal, price]);
+  const money = useMemo(() => getDealAffordability(deal, transactions, budgets, reminders), [deal, transactions, budgets, reminders]);
 
   return (
     <>

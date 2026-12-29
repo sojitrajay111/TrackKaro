@@ -9,7 +9,7 @@ import { useI18n } from "@/i18n";
 import type { Lang } from "@/i18n/translations";
 import type { Theme } from "@/components/theme-provider";
 import { useAppDispatch, useAppSelector } from "@/store";
-import { useDeleteAllDataMutation, useLogoutAllMutation, useSignOut, useUpdateProfileMutation } from "@/store/api/authApi";
+import { useDeleteAccountMutation, useDeleteAllDataMutation, useLogoutAllMutation, useSignOut, useUpdateProfileMutation } from "@/store/api/authApi";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { openPdfReport } from "@/lib/report";
 import { SITE } from "@/lib/site";
@@ -22,6 +22,9 @@ import { budgetsApi } from "@/store/api/budgetsApi";
 import { remindersApi } from "@/store/api/remindersApi";
 import { groupsApi } from "@/store/api/groupsApi";
 import { todayKey } from "@/lib/form";
+import { replaceQueue } from "@/lib/offline-queue";
+import { apiSlice } from "@/store/api/apiSlice";
+import { logOut } from "@/store/slices/authSlice";
 
 type SectionId = "profile" | "appearance" | "notifications" | "data";
 type Gender = "male" | "female" | "other" | "unspecified";
@@ -363,6 +366,36 @@ export default function SettingsPage() {
     } catch {
       setWipeError("Couldn't clear your data. Check your connection and try again.");
     }
+  };
+
+  // Delete the account itself (asks for the password again)
+  const [deleteAccount, { isLoading: isDeletingAccount }] = useDeleteAccountMutation();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [accountPassword, setAccountPassword] = useState("");
+  const [accountError, setAccountError] = useState<string | null>(null);
+  const handleDeleteAccount = async () => {
+    if (!accountPassword) {
+      setAccountError("Enter your password to confirm.");
+      return;
+    }
+    setAccountError(null);
+    try {
+      await deleteAccount({ password: accountPassword }).unwrap();
+    } catch (err) {
+      const status = (err as { status?: number | string })?.status;
+      setAccountError(
+        status === 403
+          ? "That password is not correct."
+          : status === 429
+            ? "Too many attempts. Wait a minute and try again."
+            : "Couldn't delete your account. Check your connection and try again."
+      );
+      return;
+    }
+    // The server already ended every session; unsent offline changes have no account to go to.
+    replaceQueue([]);
+    dispatch(logOut());
+    dispatch(apiSlice.util.resetApiState());
   };
 
   // PDF report for a date range (defaults to this month so far)
@@ -837,7 +870,44 @@ export default function SettingsPage() {
                 disabled={isWiping}
                 danger
               />
+              <LinkCell
+                hue="danger"
+                icon={ICONS.trash}
+                label="Delete account"
+                hint="Deletes your account, all your records and groups you own, for good."
+                onClick={() => {
+                  setAccountPassword("");
+                  setAccountError(null);
+                  setAccountOpen(true);
+                }}
+                disabled={isDeletingAccount}
+                danger
+              />
             </ul>
+            <ConfirmDialog
+              isOpen={accountOpen}
+              onCancel={() => {
+                setAccountOpen(false);
+                setAccountPassword("");
+              }}
+              onConfirm={() => void handleDeleteAccount()}
+              title="Delete your account?"
+              description="Your account, all your records, groups you own and every login will be deleted for good. In groups owned by others, your name stays but is no longer linked to you. This can't be undone."
+              confirmLabel="Delete my account"
+              isWorking={isDeletingAccount}
+              error={accountError}
+            >
+              <label className="grid gap-1.5">
+                <span className="text-[14px] font-bold text-foreground-muted">Enter your password to confirm</span>
+                <input
+                  type="password"
+                  value={accountPassword}
+                  onChange={(e) => setAccountPassword(e.target.value)}
+                  className={inputCls}
+                  autoComplete="current-password"
+                />
+              </label>
+            </ConfirmDialog>
             <ConfirmDialog
               isOpen={wipeOpen}
               onCancel={() => {

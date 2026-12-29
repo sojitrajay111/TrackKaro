@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Verified details (where this differs from AGENTS.md, trust this section)
 
 - **No test suite.** There is no test runner configured; verification is `npx tsc --noEmit` plus `npm run lint` (ESLint 9 flat config, `eslint.config.mjs`).
-- **Theming is a custom provider, not `next-themes`.** `src/components/theme-provider.tsx` stores the choice in a `theme` cookie; `src/app/layout.tsx` reads that cookie server-side and sets `data-theme` on `<html>` so the first paint is correct without an inline script. `"system"` leaves `data-theme` unset and CSS follows the device.
+- **Theming is a custom provider, not `next-themes`** (that package is still in `package.json` but nothing imports it). `src/components/theme-provider.tsx` stores the choice in a `theme` cookie; `src/app/layout.tsx` reads that cookie server-side and sets `data-theme` on `<html>` so the first paint is correct without an inline script. `"system"` leaves `data-theme` unset and CSS follows the device.
 - **Provider order** in the root layout: `ThemeProvider` → `StoreProvider` (`src/store/provider.tsx`, one store per client via `makeStore`) → `I18nProvider` (`src/i18n/`, languages `en`/`hi`/`gu`, persisted in localStorage key `trackkaro_lang`; strings live in `src/i18n/translations.ts`).
 - **Redux store** has only two reducers: `auth` (`src/store/slices/authSlice.ts`, session restored from localStorage keys `trackkaro_user`, `trackkaro_access_token`, `trackkaro_refresh_token`, `trackkaro_token_expires`) and the RTK Query `api` slice. Shared domain types are in `src/store/types.ts`. There is also a `savingsApi.ts` domain (tag `Savings`).
 
@@ -20,7 +20,8 @@ The base query is layered, outermost first:
 New domains: add a file under `src/store/api/` using `apiSlice.injectEndpoints`, and register any new tag in `tagTypes`.
 
 ### Cross-repo parity
-- The offline `QUEUEABLE` list must stay identical to the mobile app's `TrackKaro/src/store/offline/offline-write-support.ts`.
+- The offline `QUEUEABLE` list must stay identical to the mobile app's `TrackKaro/src/store/offline/offline-write-support.ts` (it matched on 29 Dec 2026).
+- Known gaps against the December backend are listed in AGENTS.md section 3.3.
 - Task time handling lives in `src/lib/task-time.ts`; keep `dueTime` formats compatible with the mobile app.
 
 ### Dashboard shell

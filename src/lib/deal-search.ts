@@ -24,23 +24,6 @@ export const CATEGORY_DEAL_SEARCH: Record<DealCategory, string> = {
 
 export const DEAL_SUGGESTIONS = ["wireless earbuds", "smartphones", "power bank", "home appliances", "running shoes", "bluetooth headphones"];
 
-/** Provider links are affiliate redirects (linksredirect.com?url=…); show the store's own URL. */
-export function unpackDirectDealUrl(rawUrl?: string): string {
-  if (!rawUrl) return "";
-  if (rawUrl.includes("linksredirect.com")) {
-    try {
-      const match = rawUrl.match(/[?&]url=([^&]+)/);
-      if (match?.[1]) {
-        const decoded = decodeURIComponent(match[1]);
-        if (decoded.startsWith("http")) return decoded;
-      }
-    } catch {
-      // keep the raw URL
-    }
-  }
-  return rawUrl;
-}
-
 export function mapSearchResponseToDeals(result: DealSearchResponse, searchQuery?: string, strict = false): Deal[] {
   if (result.status !== "success" || !result.deals?.length) return [];
   const mapped: Deal[] = result.deals.map((md) => ({
@@ -62,8 +45,9 @@ export function mapSearchResponseToDeals(result: DealSearchResponse, searchQuery
     imageUrl: md.imageUrl,
     tracked: md.alerted,
     targetPrice: md.targetPrice,
-    dealUrl: unpackDirectDealUrl(md.dealUrl),
-    sourceUrl: unpackDirectDealUrl(md.dealUrl),
+    // Used as is: the backend sends an affiliate link only for stores it knows are approved.
+    dealUrl: md.dealUrl,
+    sourceUrl: md.dealUrl,
     sourceType: md.sourceType,
     sourceEngine: result.engine,
     priceVerified: md.priceVerified,
