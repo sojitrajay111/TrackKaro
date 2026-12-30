@@ -8,13 +8,14 @@ import { ReminderForm } from "@/components/planner/reminder-form";
 import { SubscriptionForm } from "@/components/planner/subscription-form";
 import { TaskForm } from "@/components/planner/task-form";
 import { GroupFormModal } from "@/components/groups/group-modals";
+import { openVoiceAssistant } from "@/components/voice/open-voice";
 
 /**
  * Kesta's "+ New" quick-add menu, with TrackKaro's own actions. Each item opens the same
  * modal its page uses; while the menu is open, the letter keys pick an item.
  */
 
-type Action = "expense" | "income" | "bill" | "sub" | "task" | "khata" | "group";
+type Action = "expense" | "income" | "bill" | "sub" | "task" | "khata" | "group" | "voice";
 
 const ICONS: Record<Action, string> = {
   expense: "M12 19V5M6 11l6-6 6 6",
@@ -24,6 +25,7 @@ const ICONS: Record<Action, string> = {
   task: "M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5",
   khata: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6",
   group: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M21 20a6 6 0 0 0-4-5.6",
+  voice: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21",
 };
 
 const SECTIONS: { label: string; items: { id: Action; label: string; key: string }[] }[] = [
@@ -49,6 +51,10 @@ const SECTIONS: { label: string; items: { id: Action; label: string; key: string
       { id: "group", label: "New shared group", key: "G" },
     ],
   },
+  {
+    label: "Voice",
+    items: [{ id: "voice", label: "Say it to Tracker", key: "V" }],
+  },
 ];
 const ALL = SECTIONS.flatMap((s) => s.items);
 
@@ -62,6 +68,7 @@ export function NewMenu() {
   const choose = (id: Action) => {
     setOpen(false);
     if (id === "khata") router.push("/dashboard/khata?new=gave");
+    else if (id === "voice") openVoiceAssistant();
     else setActive(id);
   };
 
@@ -112,7 +119,8 @@ export function NewMenu() {
           onClick={() => setOpen((v) => !v)}
           aria-haspopup="menu"
           aria-expanded={open}
-          className="inline-flex items-center justify-center gap-2 h-11 px-[18px] rounded-[14px] font-bold text-[16px] bg-[var(--primary)] hover:bg-[var(--primary-strong)] text-[var(--on-primary)] shadow-xs transition-all cursor-pointer select-none leading-none"
+          aria-label="New"
+          className="inline-flex items-center justify-center gap-2 h-11 px-[13px] sm:px-[18px] rounded-[14px] font-bold text-[16px] bg-[var(--primary)] hover:bg-[var(--primary-strong)] text-[var(--on-primary)] shadow-xs transition-all cursor-pointer select-none leading-none"
         >
           <svg
             width="17"
@@ -128,7 +136,7 @@ export function NewMenu() {
           >
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <span>New</span>
+          <span className="max-sm:hidden">New</span>
         </button>
 
         <div

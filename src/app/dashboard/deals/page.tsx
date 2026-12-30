@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OnQueryParam } from "@/components/ui/query-param";
 import { DealDetailDrawer } from "@/components/deals/deal-detail";
+import { PriceAlertsList } from "@/components/deals/price-alerts";
 import { resolveDealProductImage } from "@/lib/deal-images";
 import {
   CATEGORY_DEAL_SEARCH,
@@ -13,7 +14,7 @@ import {
   mapSearchResponseToDeals,
   type DealCategory,
 } from "@/lib/deal-search";
-import { dealsApi, useLazySearchDealsQuery, useRecordDealClickMutation, useSearchDealsQuery } from "@/store/api/dealsApi";
+import { dealsApi, useGetDealAlertsQuery, useLazySearchDealsQuery, useRecordDealClickMutation, useSearchDealsQuery } from "@/store/api/dealsApi";
 import { useGetTransactionsQuery } from "@/store/api/transactionsApi";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { useWishlist } from "@/lib/use-wishlist";
@@ -46,7 +47,11 @@ export default function DealsPage() {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [store, setStore] = useState("All");
-  const [showSaved, setShowSaved] = useState(false);
+  const [view, setView] = useState<"results" | "saved" | "alerts">("results");
+  const showSaved = view === "saved";
+  const showAlerts = view === "alerts";
+  const { data: alertsData } = useGetDealAlertsQuery();
+  const alertsCount = alertsData?.deals.length;
   const wishlist = useWishlist();
 
   // Suggestions like the app's: gender/style picks, then this month's top spending categories.
@@ -130,7 +135,7 @@ export default function DealsPage() {
     const io = new IntersectionObserver((entries) => entries[0]?.isIntersecting && void loadMoreRef.current(), { rootMargin: "1200px 0px" });
     io.observe(el);
     return () => io.disconnect();
-  }, [deals.length, showSaved]);
+  }, [deals.length, view]);
   const [recordDealClick] = useRecordDealClickMutation();
 
   const search = (q: string, cat: DealCategory | null = null) => {
@@ -139,7 +144,7 @@ export default function DealsPage() {
     setInput(cat ? "" : trimmed);
     setCategory(cat);
     setQuery(trimmed);
-    setShowSaved(false);
+    setView("results");
     setStore("All");
   };
   const onSubmit = (e: FormEvent) => {
@@ -256,21 +261,26 @@ export default function DealsPage() {
       {/* Results */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="mr-auto inline-flex rounded-[12px] bg-[var(--well)] p-[3px]" role="group" aria-label="Show">
-          {[
-            [false, "Results"],
-            [true, `Saved · ${wishlist.list.length}`],
-          ].map(([v, l]) => (
+          {(
+            [
+              ["results", "Results"],
+              ["saved", `Saved · ${wishlist.list.length}`],
+              ["alerts", alertsCount === undefined ? "Alerts" : `Alerts · ${alertsCount}`],
+            ] as const
+          ).map(([v, l]) => (
             <button
-              key={String(v)}
+              key={v}
               type="button"
-              onClick={() => setShowSaved(v as boolean)}
-              aria-pressed={showSaved === v}
-              className={`rounded-[9px] px-3 py-1.5 text-[14px] font-bold transition ${showSaved === v ? "bg-[var(--raised)] text-foreground shadow-xs" : "text-foreground-muted hover:text-foreground"}`}
+              onClick={() => setView(v)}
+              aria-pressed={view === v}
+              className={`rounded-[9px] px-3 py-1.5 text-[14px] font-bold transition ${view === v ? "bg-[var(--raised)] text-foreground shadow-xs" : "text-foreground-muted hover:text-foreground"}`}
             >
-              {l as string}
+              {l}
             </button>
           ))}
         </div>
+        {!showAlerts && (
+          <>
         <label className="flex items-center gap-1.5 text-[14px] font-semibold text-foreground-muted">
           <span className="sr-only sm:not-sr-only">Sort</span>
           <select value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)} className="h-9 rounded-[10px] border border-border bg-surface px-2.5 text-[14px] font-bold text-foreground">
@@ -324,8 +334,14 @@ export default function DealsPage() {
           </svg>
           Refresh
         </button>
+          </>
+        )}
       </div>
 
+      {showAlerts ? (
+        <PriceAlertsList onSelect={setSelected} onOpen={openDeal} onExplore={() => setView("results")} />
+      ) : (
+        <>
       <p className="-mt-3 text-[15px] font-semibold text-foreground-muted">
         {showSaved ? (
           <>
@@ -368,7 +384,7 @@ export default function DealsPage() {
           <p className="mx-auto max-w-md text-[15px] text-foreground-muted">
             {isError
               ? "Check your connection and try again."
-              : data?.message || "Stores didn’t return a verified offer for this search. Try a more specific product name."}
+              : data?.message || "Stores didn’t return an offer for this search. Try a more specific product name."}
           </p>
           <button
             type="button"
@@ -426,6 +442,9 @@ export default function DealsPage() {
             <p className="text-[14px] font-semibold text-foreground-muted">That&apos;s everything for “{query}”.</p>
           )}
         </div>
+      )}
+
+        </>
       )}
 
       <DealDetailDrawer deal={selected} onClose={() => setSelected(null)} onOpenDeal={openDeal} />
@@ -516,7 +535,7 @@ function DealCard({
           ) : deal.priceVerified ? (
             <span className="pill pill--good">
               <i />
-              Verified price
+              Live price
             </span>
           ) : null}
           {deal.rating ? (

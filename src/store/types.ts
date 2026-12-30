@@ -65,7 +65,7 @@ export type Deal = {
   deliveryCharge: number;
   finalPrice: number;
   savingsAmount: number;
-  expiryDate: string;
+  expiryDate?: string;
   bestReason: string;
   rating?: number;
   imageUrl?: string;
@@ -112,7 +112,7 @@ export type BillReminder = {
   payments?: { dueDate: string; paidAt: string; amount: number }[];
 };
 
-export type BillingCycle = 'Monthly' | 'Yearly';
+export type BillingCycle = 'Monthly' | 'Quarterly' | 'Yearly';
 
 export type Subscription = {
   id: string;
@@ -216,6 +216,10 @@ export type GroupMember = {
   linkedUserId?: string | null;
   status?: 'ghost' | 'registered';
   isCurrentUser?: boolean;
+  /** From the member's own profile, so others in the group can pay them. */
+  upiId?: string;
+  /** Left the group; still listed because past expenses mention them. */
+  hasLeft?: boolean;
 };
 
 export type GroupExpenseSplit = {
@@ -269,6 +273,27 @@ export type ExpenseGroup = {
   createdAt: string;
   /** Splitwise-style "Simplify group debts" (on unless switched off). */
   simplifyDebts?: boolean;
+  /** The current user archived it (only affects their own list). */
+  archived?: boolean;
+};
+
+/** `GET /groups/:id/deleted-expenses`; `canEdit` here means "may restore it". */
+export type DeletedGroupExpense = GroupExpense & { deletedAt: string; deletedBy: string };
+
+export type GroupExpenseChange = {
+  field: 'title' | 'amount' | 'paidBy' | 'date' | 'splitType' | 'notes' | 'share';
+  /** Whose share changed, for `share`. */
+  member?: string;
+  /** Amounts are rupees as text. */
+  from?: string;
+  to?: string;
+};
+
+export type GroupExpenseHistoryEntry = {
+  action: 'created' | 'edited' | 'deleted' | 'restored';
+  at: string;
+  by: string;
+  changes: GroupExpenseChange[];
 };
 
 export type DealSearchStatus = 'success' | 'unavailable' | 'error';

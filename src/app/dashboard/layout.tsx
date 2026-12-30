@@ -6,6 +6,7 @@ import { WelcomeTour } from "@/components/dashboard/welcome-tour";
 import { OfflineSync } from "@/components/dashboard/offline-sync";
 import { DesktopNotifications } from "@/components/dashboard/desktop-notifications";
 import { MobileTabBar } from "@/components/dashboard/mobile-tabbar";
+import { VoiceAssistantHost } from "@/components/voice/voice-assistant";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
@@ -25,6 +26,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <OfflineSync />
         <DesktopNotifications />
         <MobileTabBar />
+        <VoiceAssistantHost />
       </div>
     </AuthGuard>
   );

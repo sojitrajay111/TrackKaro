@@ -5,6 +5,7 @@ import { imageFileToBase64 } from "@/lib/image";
 import { useScanBillMutation } from "@/store/api/assistantApi";
 import { Modal, ModalField, ModalFooter } from "@/components/ui/modal";
 import { Segmented } from "@/components/ui/segmented";
+import { UpiPayBox } from "@/components/ui/upi-pay-box";
 import { apiErrorMessage, fmtINR, inputCls, textareaCls, todayKey } from "@/lib/form";
 import { buildSplits, clampShares, splitProblem, splitStateFromExpense, type SplitInput } from "@/lib/group-splits";
 import {
@@ -46,7 +47,8 @@ interface MemberRow {
   key: string;
   name: string;
   phone: string;
-  locked: boolean; // registered members (you, people who joined) can't be removed here
+  locked: boolean; // registered members (you, people who joined) and people who left can't be removed here
+  hasLeft?: boolean;
 }
 
 export function GroupFormModal({
@@ -85,7 +87,8 @@ function GroupForm({ group, onClose, onSaved }: { group?: ExpenseGroup; onClose:
           key: m.id,
           name: m.name,
           phone: m.phone ?? "",
-          locked: Boolean(m.linkedUserId) || m.status === "registered" || m.name.toLowerCase() === "you",
+          locked: Boolean(m.linkedUserId) || m.status === "registered" || Boolean(m.hasLeft) || m.name.toLowerCase() === "you",
+          hasLeft: m.hasLeft,
         }))
       : [],
   );
@@ -166,7 +169,7 @@ function GroupForm({ group, onClose, onSaved }: { group?: ExpenseGroup; onClose:
               {m.locked ? (
                 <span className="pill pill--faint !text-[13px]">
                   <i />
-                  {m.name.toLowerCase() === "you" ? "You" : "Joined"}
+                  {m.hasLeft ? "Left" : m.name.toLowerCase() === "you" ? "You" : "Joined"}
                 </span>
               ) : (
                 <button
@@ -350,7 +353,9 @@ export function GroupExpenseModal({ isOpen, onClose, group, expense }: { isOpen:
 }
 
 function ExpenseForm({ group, expense, onClose }: { group: ExpenseGroup; expense?: GroupExpense; onClose: () => void }) {
-  const memberNames = group.members.map((m) => m.name);
+  // People who left can't be added to new expenses; an old one keeps those already on it.
+  const onExpense = new Set(expense ? [expense.paidBy, ...expense.splits.map((s) => s.memberName)] : []);
+  const memberNames = group.members.filter((m) => !m.hasLeft || onExpense.has(m.name)).map((m) => m.name);
   const me = group.currentMemberName ?? group.members.find((m) => m.isCurrentUser)?.name ?? "You";
   const initialMode: SplitType = expense?.splitType ?? "equal";
   const initial = expense
@@ -573,13 +578,23 @@ export function SettleModal({
   );
 }
 
+type SettleMethod = "UPI" | "Cash" | "Bank transfer";
+const SETTLE_METHODS: { value: SettleMethod; label: string }[] = [
+  { value: "UPI", label: "UPI" },
+  { value: "Cash", label: "Cash" },
+  { value: "Bank transfer", label: "Bank" },
+];
+
 function SettleForm({ group, initial, onClose }: { group: ExpenseGroup; initial?: { from: string; to: string; amount: number }; onClose: () => void }) {
   const names = group.members.map((m) => m.name);
   const [from, setFrom] = useState(initial?.from ?? names[0]);
   const [to, setTo] = useState(initial?.to ?? names[1] ?? names[0]);
   const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
+  const [method, setMethod] = useState<SettleMethod>("UPI");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const me = group.currentMemberName ?? group.members.find((m) => m.isCurrentUser)?.name ?? "You";
+  const payee = group.members.find((m) => m.name === to);
   const [record, { isLoading }] = useRecordGroupSettlementMutation();
 
   const submit = async (e: FormEvent) => {
@@ -594,7 +609,7 @@ function SettleForm({ group, initial, onClose }: { group: ExpenseGroup; initial?
         fromMember: from,
         toMember: to,
         amount: value,
-        notes: notes.trim() || undefined,
+        notes: notes.trim() || `Paid by ${method}`,
       }).unwrap();
       onClose();
     } catch (err) {
@@ -623,8 +638,14 @@ function SettleForm({ group, initial, onClose }: { group: ExpenseGroup; initial?
       <ModalField label="Amount (₹)">
         <input type="number" min="0.01" step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} />
       </ModalField>
+      <ModalField label="Payment method">
+        <Segmented label="Payment method" options={SETTLE_METHODS} value={method} onChange={setMethod} />
+      </ModalField>
+      {method === "UPI" && from === me && from !== to && payee && (
+        <UpiPayBox payeeName={payee.name} payeeKey={`member:${payee.id}`} amount={parseFloat(amount) || 0} note={`TrackKaro ${group.name}`} profileUpiId={payee.upiId} />
+      )}
       <ModalField label="Note (optional)">
-        <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Paid via UPI" className={inputCls} />
+        <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. For the Goa hotel" className={inputCls} />
       </ModalField>
       <FormError message={error} />
       <ModalFooter onCancel={onClose} confirmLabel="Record payment" isSubmitting={isLoading} />

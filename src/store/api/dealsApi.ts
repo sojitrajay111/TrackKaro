@@ -1,4 +1,4 @@
-import type { Deal, DealSearchResponse } from '@/store/types';
+import type { Deal, DealSearchResponse, MerchantDeal } from '@/store/types';
 import { apiSlice } from './apiSlice';
 
 export const dealsApi = apiSlice.injectEndpoints({
@@ -38,7 +38,15 @@ export const dealsApi = apiSlice.injectEndpoints({
         method: 'PATCH',
         body: { enabled, targetPrice },
       }),
-      invalidatesTags: (_result, _error, { offerId }) => [{ type: 'Deals', id: offerId }, 'Savings'],
+      invalidatesTags: (_result, _error, { offerId }) => [{ type: 'Deals', id: offerId }, { type: 'Deals', id: 'ALERTS' }, 'Savings'],
+    }),
+
+    // Every price-drop alert the user has on, newest first. The endpoint returns a bare list; it is
+    // wrapped in the search envelope so mapSearchResponseToDeals reads it like any other result.
+    getDealAlerts: builder.query<DealSearchResponse, void>({
+      query: () => '/deals/alerts',
+      transformResponse: (deals: MerchantDeal[]) => ({ status: 'success', engine: 'provider', deals }),
+      providesTags: [{ type: 'Deals', id: 'ALERTS' }],
     }),
 
     // Records a click-through on a provider-mode merchant offer and returns where to actually
@@ -75,6 +83,7 @@ export const {
   useToggleDealTrackMutation,
   useSimulateDealDropMutation,
   useSetDealAlertMutation,
+  useGetDealAlertsQuery,
   useRecordDealClickMutation,
   useSearchRealDealsMutation,
   useSearchDealsQuery,

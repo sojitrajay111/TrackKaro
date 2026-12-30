@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
  * `lang` follows the app languages: en-IN, hi-IN, gu-IN.
  */
 
-type Recognition = {
+export type Recognition = {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
@@ -20,7 +20,7 @@ type Recognition = {
   onend: (() => void) | null;
 };
 
-function getCtor(): (new () => Recognition) | null {
+export function getCtor(): (new () => Recognition) | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;

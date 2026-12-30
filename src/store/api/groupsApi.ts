@@ -1,4 +1,4 @@
-import type { CategoryName, ExpenseGroup, GroupExpense, GroupInvitePreview, PendingGroupConfirmation, Transaction } from '@/store/types';
+import type { CategoryName, DeletedGroupExpense, ExpenseGroup, GroupExpense, GroupExpenseHistoryEntry, GroupInvitePreview, PendingGroupConfirmation, Transaction } from '@/store/types';
 import { isOfflineId } from '@/lib/offline-queue';
 import { apiSlice } from './apiSlice';
 
@@ -150,7 +150,42 @@ export const groupsApi = apiSlice.injectEndpoints({
 
     getGroupBalances: builder.query<GroupBalances, string>({
       query: (groupId) => `/groups/${groupId}/balances`,
-      providesTags: (_result, _error, groupId) => [{ type: 'Groups', id: `${groupId}-balances` }],
+      // Every expense change invalidates the group's own tag, so balances follow it.
+      providesTags: (_result, _error, groupId) => [{ type: 'Groups', id: `${groupId}-balances` }, { type: 'Groups', id: groupId }],
+    }),
+
+    /** Expenses deleted in the last 30 days, newest deletion first. */
+    getDeletedGroupExpenses: builder.query<DeletedGroupExpense[], string>({
+      query: (groupId) => `/groups/${groupId}/deleted-expenses`,
+      providesTags: (_result, _error, groupId) => [{ type: 'Groups', id: groupId }],
+    }),
+
+    restoreGroupExpense: builder.mutation<GroupExpense, { groupId: string; expenseId: string }>({
+      query: ({ groupId, expenseId }) => ({ url: `/groups/${groupId}/expenses/${expenseId}/restore`, method: 'POST' }),
+      invalidatesTags: (_result, _error, { groupId }) => [
+        { type: 'Groups', id: groupId },
+        { type: 'Groups', id: 'LIST' },
+        { type: 'Groups', id: 'PENDING_CONFIRMATIONS' },
+        'Notifications',
+      ],
+    }),
+
+    getGroupExpenseHistory: builder.query<GroupExpenseHistoryEntry[], { groupId: string; expenseId: string }>({
+      query: ({ groupId, expenseId }) => `/groups/${groupId}/expenses/${expenseId}/history`,
+      providesTags: (_result, _error, { groupId }) => [{ type: 'Groups', id: groupId }],
+    }),
+
+    /** Refused with 409 while money is still owed, unless `force` (sent only after asking). */
+    leaveGroup: builder.mutation<void, { groupId: string; force?: boolean }>({
+      query: ({ groupId, force }) => ({ url: `/groups/${groupId}/leave`, method: 'POST', body: { force: force === true } }),
+      invalidatesTags: (_result, error) =>
+        error ? [] : [{ type: 'Groups', id: 'LIST' }, { type: 'Groups', id: 'PENDING_CONFIRMATIONS' }],
+    }),
+
+    /** Hides the group from the current user's own list; nobody else is affected. */
+    archiveGroup: builder.mutation<void, { groupId: string; archived: boolean }>({
+      query: ({ groupId, archived }) => ({ url: `/groups/${groupId}/archive`, method: 'POST', body: { archived } }),
+      invalidatesTags: [{ type: 'Groups', id: 'LIST' }],
     }),
 
     previewInvite: builder.query<GroupInvitePreview, string>({
@@ -194,6 +229,11 @@ export const {
   useDeleteGroupExpenseMutation,
   useRecordGroupSettlementMutation,
   useGetGroupBalancesQuery,
+  useGetDeletedGroupExpensesQuery,
+  useRestoreGroupExpenseMutation,
+  useGetGroupExpenseHistoryQuery,
+  useLeaveGroupMutation,
+  useArchiveGroupMutation,
   usePreviewInviteQuery,
   useLazyPreviewInviteQuery,
   useJoinGroupMutation,

@@ -13,7 +13,10 @@ import { Modal, ModalField, ModalFooter, ModalSegmentedPicker } from "@/componen
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Drawer, useCountUp } from "@/components/ui/drawer";
 import { avatarTint, initialsOf } from "@/lib/avatar";
+import { UpiPayBox } from "@/components/ui/upi-pay-box";
 import { apiErrorMessage, todayKey } from "@/lib/form";
+import { khataReminderMessage } from "@/lib/khata-message";
+import { useAppSelector } from "@/store";
 
 interface CustomerLedgerDrawerProps {
   isOpen: boolean;
@@ -39,6 +42,7 @@ function shortDate(d: string) {
 
 /** Kesta contact-style drawer for one person's khata: balance, monthly bars, details, entries. */
 export function CustomerLedgerDrawer({ isOpen, onClose, customerName, entries }: CustomerLedgerDrawerProps) {
+  const myUpiId = useAppSelector((s) => s.auth.user?.upiId);
   const [toggleKhataStatus, { isLoading: isToggling }] = useToggleKhataStatusMutation();
   const [deleteKhataEntry] = useDeleteKhataEntryMutation();
   const [addKhataEntry, { isLoading: isAdding }] = useAddKhataEntryMutation();
@@ -124,15 +128,7 @@ export function CustomerLedgerDrawer({ isOpen, onClose, customerName, entries }:
   const counted = useCountUp(Math.abs(summary.netBalance), name);
 
   const handleSendWhatsApp = () => {
-    const formattedAmount = fmt(summary.netBalance);
-    let message = "";
-    if (summary.netBalance > 0) {
-      message = `Hi ${name}, gentle reminder that a balance of ${formattedAmount} is pending for your account on TrackKaro Khata. Please settle via UPI when free. Thank you!`;
-    } else if (summary.netBalance < 0) {
-      message = `Hi ${name}, checking in regarding the pending balance of ${formattedAmount} I owe you on TrackKaro Khata. Please share your UPI ID so I can settle up!`;
-    } else {
-      message = `Hi ${name}, our account on TrackKaro Khata is fully settled up! Thank you.`;
-    }
+    const message = khataReminderMessage(name, summary.netBalance, myUpiId);
     const cleanPhone = summary.phone ? summary.phone.replace(/[^\d]/g, "") : "";
     const url = cleanPhone
       ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
@@ -380,6 +376,8 @@ th{font-size:12px;text-transform:uppercase;color:#62766c}.r{text-align:right}foo
         </div>
         {statementMsg && <p className="text-[14px] font-bold text-[var(--good)]" aria-live="polite">{statementMsg}</p>}
       </div>
+
+      {isNetNegative && <UpiPayBox payeeName={name} payeeKey={`khata:${name.trim().toLowerCase()}`} amount={-summary.netBalance} note="TrackKaro khata" />}
 
       <ConfirmDialog
         isOpen={confirmSettle}

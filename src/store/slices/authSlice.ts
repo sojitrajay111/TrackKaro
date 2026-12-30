@@ -6,6 +6,8 @@ export interface User {
   name: string;
   phone?: string;
   gender?: "male" | "female" | "other" | "unspecified";
+  /** UPI ID people in shared groups can pay this user on. */
+  upiId?: string;
 }
 
 export interface AuthState {

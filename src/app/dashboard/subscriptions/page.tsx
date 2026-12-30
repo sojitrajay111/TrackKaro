@@ -21,6 +21,12 @@ function renewLabel(date: string) {
   return `Renews in ${n}d`;
 }
 
+const CYCLES_PER_YEAR = { Monthly: 12, Quarterly: 4, Yearly: 1 } as const;
+const CYCLE_UNIT = { Monthly: "month", Quarterly: "quarter", Yearly: "year" } as const;
+
+/** What one subscription costs in a year. */
+const yearlyCost = (s: Subscription) => s.annualCost || s.amount * CYCLES_PER_YEAR[s.billingCycle];
+
 export default function SubscriptionsPage() {
   const { data: subs = [], isLoading } = useGetSubscriptionsQuery();
   const { data: stats } = useGetSubscriptionStatsQuery();
@@ -31,9 +37,9 @@ export default function SubscriptionsPage() {
 
   const sorted = useMemo(() => [...subs].sort((a, b) => a.nextBillingDate.localeCompare(b.nextBillingDate)), [subs]);
   const redundant = subs.filter((s) => s.isRedundant);
-  const monthly = subs.reduce((s, x) => s + (x.billingCycle === "Yearly" ? x.amount / 12 : x.amount), 0);
-  const yearly = subs.reduce((s, x) => s + (x.annualCost || (x.billingCycle === "Yearly" ? x.amount : x.amount * 12)), 0);
-  const redundantYearly = redundant.reduce((s, x) => s + (x.annualCost || (x.billingCycle === "Yearly" ? x.amount : x.amount * 12)), 0);
+  const monthly = subs.reduce((s, x) => s + yearlyCost(x) / 12, 0);
+  const yearly = subs.reduce((s, x) => s + yearlyCost(x), 0);
+  const redundantYearly = redundant.reduce((s, x) => s + yearlyCost(x), 0);
   const change = stats?.monthlyChangePercent;
   const nextUp = sorted.find((s) => daysUntil(s.nextBillingDate) >= 0);
 
@@ -68,7 +74,7 @@ export default function SubscriptionsPage() {
       />
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile index={0} label="Active" value={isLoading ? "…" : subs.length} note={redundant.length ? `${redundant.length} to review` : "All in use"} />
+        <StatTile index={0} label="Active" value={isLoading ? "…" : subs.length} note={redundant.length ? `${redundant.length} possible overlap${redundant.length > 1 ? "s" : ""}` : "No overlaps found"} />
         <StatTile
           index={1}
           label="Per month"
@@ -89,7 +95,7 @@ export default function SubscriptionsPage() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 3 2.5 20h19zM12 10v4.5M12 17.5h.01" />
             </svg>
-            {redundant.length} subscription{redundant.length > 1 ? "s look" : " looks"} duplicate or unused
+            Possible overlap: {redundant.length} subscription{redundant.length > 1 ? "s" : ""} to check
           </p>
           <ul className="mt-1.5 space-y-1 text-[14px] text-foreground">
             {redundant.map((s) => (
@@ -125,7 +131,7 @@ export default function SubscriptionsPage() {
                       {s.isRedundant && (
                         <span className="pill pill--amber shrink-0">
                           <i />
-                          Review
+                          Possible overlap
                         </span>
                       )}
                     </b>
@@ -136,7 +142,7 @@ export default function SubscriptionsPage() {
                   </span>
                   <span className="shrink-0 text-right">
                     <b className="block text-[16px] font-extrabold text-foreground num">{fmtINR(s.amount)}</b>
-                    <small className="text-[13px] font-semibold text-foreground-muted">/{s.billingCycle === "Yearly" ? "year" : "month"}</small>
+                    <small className="text-[13px] font-semibold text-foreground-muted">/{CYCLE_UNIT[s.billingCycle]}</small>
                   </span>
                   <span className="flex shrink-0 items-center gap-0.5">
                     <button type="button" onClick={() => setForm({ open: true, sub: s })} aria-label={`Edit ${s.name}`} title="Edit" className="inline-grid h-8 w-8 place-items-center rounded-[10px] text-foreground-muted transition hover:bg-[var(--surface-2)] hover:text-foreground">
@@ -196,7 +202,7 @@ export default function SubscriptionsPage() {
             </div>
             <b className="shrink-0 text-[17px] font-extrabold text-foreground num">
               {fmtINR(toDelete.amount)}
-              <small className="text-[13px] font-semibold text-foreground-muted">/{toDelete.billingCycle === "Yearly" ? "yr" : "mo"}</small>
+              <small className="text-[13px] font-semibold text-foreground-muted">/{CYCLE_UNIT[toDelete.billingCycle]}</small>
             </b>
           </div>
         )}

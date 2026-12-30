@@ -6,7 +6,7 @@ import { Drawer } from "@/components/ui/drawer";
 import { getDealAffordability } from "@/lib/deal-affordability";
 import { resolveDealProductImage } from "@/lib/deal-images";
 import { useGetBudgetsQuery } from "@/store/api/budgetsApi";
-import { useSetDealAlertMutation } from "@/store/api/dealsApi";
+import { useGetDealAlertsQuery, useSetDealAlertMutation } from "@/store/api/dealsApi";
 import { useGetRemindersQuery } from "@/store/api/remindersApi";
 import { useGetTransactionsQuery } from "@/store/api/transactionsApi";
 import type { Deal } from "@/store/types";
@@ -136,7 +136,7 @@ function DealBody({ deal }: { deal: Deal }) {
           {deal.priceVerified && (
             <span className="pill pill--good">
               <i />
-              Verified price
+              Live price
             </span>
           )}
           {deal.urlVerified && (
@@ -262,8 +262,13 @@ function DealBody({ deal }: { deal: Deal }) {
 /** Price-drop alert on a live offer (PATCH /deals/offers/:id/alert), like the app's alert sheet. */
 function PriceAlert({ deal }: { deal: Deal }) {
   const price = deal.finalPrice || deal.currentPrice;
-  const [on, setOn] = useState(Boolean(deal.tracked));
-  const [target, setTarget] = useState(String(deal.targetPrice ?? Math.round(price * 0.9)));
+  // The alerts list is the truth: search results stay cached for hours, so `deal.tracked` can be old.
+  const { data: alerts } = useGetDealAlertsQuery();
+  const alert = alerts?.deals.find((a) => a.offerId === deal.id);
+  const [saved, setSaved] = useState<boolean | null>(null);
+  const on = saved ?? (alerts ? Boolean(alert) : Boolean(deal.tracked));
+  const [typed, setTarget] = useState<string | null>(null);
+  const target = typed ?? String((alerts ? alert?.targetPrice : deal.targetPrice) ?? Math.round(price * 0.9));
   const [msg, setMsg] = useState<string | null>(null);
   const [setAlert, { isLoading }] = useSetDealAlertMutation();
 
@@ -275,7 +280,7 @@ function PriceAlert({ deal }: { deal: Deal }) {
     }
     try {
       await setAlert({ offerId: deal.id, enabled, targetPrice: enabled ? value : undefined }).unwrap();
-      setOn(enabled);
+      setSaved(enabled);
       setMsg(enabled ? `We'll notify you when it drops to ${inr(value)}.` : "Alert turned off.");
     } catch {
       setMsg("Couldn't save the alert. Try again.");

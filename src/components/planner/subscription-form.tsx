@@ -71,6 +71,7 @@ export function SubscriptionForm({
         <ModalField label="Billed">
           <select value={cycle} onChange={(e) => setCycle(e.target.value as BillingCycle)} className={inputCls}>
             <option>Monthly</option>
+            <option>Quarterly</option>
             <option>Yearly</option>
           </select>
         </ModalField>

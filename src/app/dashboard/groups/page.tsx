@@ -22,7 +22,13 @@ function myNet(group: ExpenseGroup) {
 }
 
 export default function GroupsPage() {
-  const { data: groups = [], isLoading } = useGetGroupsQuery();
+  const { data: allGroups = [], isLoading } = useGetGroupsQuery();
+  const [showArchived, setShowArchived] = useState(false);
+  const archivedCount = allGroups.filter((g) => g.archived).length;
+  // Archived groups stay out of the list and the totals.
+  const groups = allGroups.filter((g) => !g.archived);
+  const viewingArchived = showArchived && archivedCount > 0;
+  const shown = viewingArchived ? allGroups.filter((g) => g.archived) : groups;
   const { data: pending = [] } = useGetPendingGroupConfirmationsQuery();
   const [showCreate, setShowCreate] = useState(false);
   const [showJoin, setShowJoin] = useState(false);
@@ -119,21 +125,42 @@ export default function GroupsPage() {
         </div>
       </dl>
 
+      {archivedCount > 0 && (
+        <div className="inline-flex rounded-[12px] bg-[var(--well)] p-[3px]" role="group" aria-label="Show">
+          {(
+            [
+              [false, `Active · ${groups.length}`],
+              [true, `Archived · ${archivedCount}`],
+            ] as const
+          ).map(([v, l]) => (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={viewingArchived === v}
+              onClick={() => setShowArchived(v)}
+              className={`rounded-[9px] px-3 py-1.5 text-[14px] font-bold transition ${viewingArchived === v ? "bg-[var(--raised)] text-foreground shadow-xs" : "text-foreground-muted hover:text-foreground"}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
+
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-44 rounded-[22px]" />
           ))}
         </div>
-      ) : groups.length === 0 ? (
+      ) : shown.length === 0 ? (
         <section className={`${card} flex flex-col items-center gap-1.5 px-4 py-9 text-center text-foreground-muted`}>
           <Illustration name="buddy-pair" height={104} />
-          <p className="font-bold text-foreground">No shared groups yet</p>
+          <p className="font-bold text-foreground">{archivedCount > 0 ? "No active groups" : "No shared groups yet"}</p>
           <p className="text-[15px]">Create a group for your flat, a trip or office lunches, then invite friends with the code.</p>
         </section>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {groups.map((g) => {
+          {shown.map((g) => {
             const net = myNet(g);
             const spend = (g.expenses ?? []).filter((e) => !e.isSettlement).reduce((s, e) => s + e.totalAmount, 0);
             const members = g.members?.length ? g.members : [{ id: "you", name: "You" }];

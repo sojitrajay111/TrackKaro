@@ -213,7 +213,7 @@ export function GroupDrawer({
               </span>
               <span className="pill pill--faint !text-[13px]">
                 <i />
-                {"linkedUserId" in m && m.linkedUserId ? "Joined" : m.name.toLowerCase() === "you" ? "You" : "Invited"}
+                {"hasLeft" in m && m.hasLeft ? "Left" : "linkedUserId" in m && m.linkedUserId ? "Joined" : m.name.toLowerCase() === "you" ? "You" : "Invited"}
               </span>
             </div>
           ))}

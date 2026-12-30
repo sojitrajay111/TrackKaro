@@ -36,6 +36,8 @@ export interface UpdateProfileRequest {
   name?: string;
   phone?: string;
   gender?: "male" | "female" | "other" | "unspecified";
+  /** An empty string removes it. */
+  upiId?: string;
 }
 
 export const authApi = apiSlice.injectEndpoints({
@@ -132,7 +134,8 @@ export const authApi = apiSlice.injectEndpoints({
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          dispatch(updateUser(data));
+          // The reply leaves `upiId` out once it is removed, so clear the stored one.
+          dispatch(updateUser({ upiId: undefined, ...data }));
         } catch {
           // handled in component
         }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAppSelector } from "@/store";
 import { useI18n } from "@/i18n";
+import { openVoiceAssistant } from "@/components/voice/open-voice";
 import { DICTATION_LANG, useDictation } from "@/lib/use-dictation";
 import { useSendAssistantMessageMutation } from "@/store/api/assistantApi";
 import type { ChatMessage } from "@/store/types";
@@ -71,6 +72,16 @@ export default function AssistantPage() {
           {first ? `Hi ${first}, ask TrackKaro AI` : "Ask TrackKaro AI"}
         </h1>
         <p className="mt-1.5 text-[16px] font-medium text-foreground-muted">Questions about your spending, budgets, bills and purchases, answered from your own data.</p>
+        <button
+          type="button"
+          onClick={openVoiceAssistant}
+          className="mt-3 inline-flex h-11 items-center gap-2 rounded-[14px] border border-border bg-surface px-[18px] text-[15px] font-bold text-foreground shadow-xs transition hover:bg-surface-muted"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+          </svg>
+          Add things by voice
+        </button>
       </header>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">

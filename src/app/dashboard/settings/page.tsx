@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n";
 import type { Lang } from "@/i18n/translations";
 import type { Theme } from "@/components/theme-provider";
 import { useAppDispatch, useAppSelector } from "@/store";
+import { isValidUpiId } from "@/lib/upi";
 import { useDeleteAccountMutation, useDeleteAllDataMutation, useLogoutAllMutation, useSignOut, useUpdateProfileMutation } from "@/store/api/authApi";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { openPdfReport } from "@/lib/report";
@@ -65,6 +66,7 @@ const ICONS = {
       <path d="m4 7 8 6 8-6" />
     </Icon>
   ),
+  upi: <Icon d="M4 8.5h14M14.5 5 18 8.5 14.5 12M20 15.5H6M9.5 12 6 15.5 9.5 19" />,
   phone: <Icon d="M5 4.5h3l1.5 4-2 1.3a10 10 0 0 0 6.7 6.7l1.3-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3 6.5a2 2 0 0 1 2-2Z" />,
   bell: (
     <Icon>
@@ -305,10 +307,13 @@ export default function SettingsPage() {
   const [profilePhone, setProfilePhone] = useState(user?.phone ?? "");
   // Gender tunes deal suggestions (same as the app); "unspecified" = prefer not to say.
   const [profileGender, setProfileGender] = useState<Gender>(user?.gender ?? "unspecified");
+  const [profileUpi, setProfileUpi] = useState(user?.upiId ?? "");
+  const upiInvalid = profileUpi.trim() !== "" && !isValidUpiId(profileUpi);
   const [profileStatus, setProfileStatus] = useState<"idle" | "saved" | "error">("idle");
   const profileDirty =
     profileName.trim() !== (user?.name ?? "") ||
     profilePhone.trim() !== (user?.phone ?? "") ||
+    profileUpi.trim() !== (user?.upiId ?? "") ||
     profileGender !== (user?.gender ?? "unspecified");
 
   // Notification toggles, remembered on this browser
@@ -444,10 +449,16 @@ export default function SettingsPage() {
   };
 
   const handleSaveProfile = async () => {
-    if (!profileName.trim()) return;
+    if (!profileName.trim() || upiInvalid) return;
     setProfileStatus("idle");
     try {
-      await updateProfile({ name: profileName.trim(), phone: profilePhone.trim() || undefined, gender: profileGender }).unwrap();
+      await updateProfile({
+        name: profileName.trim(),
+        phone: profilePhone.trim() || undefined,
+        gender: profileGender,
+        // Sent only when changed; an empty value removes it.
+        upiId: profileUpi.trim() !== (user?.upiId ?? "") ? profileUpi.trim() : undefined,
+      }).unwrap();
       setProfileStatus("saved");
     } catch {
       setProfileStatus("error");
@@ -626,6 +637,22 @@ export default function SettingsPage() {
                   className={inputCls}
                 />
               </Cell>
+              <Cell hue="teal" icon={ICONS.upi} label="UPI ID" hint="People in your groups can see it, so they can pay you" htmlFor="set-upi">
+                <input
+                  id="set-upi"
+                  type="text"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={100}
+                  placeholder="name@bank"
+                  aria-invalid={upiInvalid}
+                  value={profileUpi}
+                  onChange={(e) => setProfileUpi(e.target.value)}
+                  className={inputCls}
+                />
+              </Cell>
               <Cell hue="purple" icon={ICONS.person} label="Gender" hint="Used to suggest relevant deals">
                 <Segmented
                   label="Gender"
@@ -649,13 +676,14 @@ export default function SettingsPage() {
                   Couldn&apos;t save. Check your connection and try again.
                 </span>
               )}
+              {upiInvalid && <span className="text-[14px] font-bold text-[var(--bad)]">Enter a valid UPI ID, for example name@okaxis</span>}
               {!profileName.trim() && (
                 <span className="text-[14px] font-bold text-[var(--bad)]">Name can&apos;t be empty</span>
               )}
               <button
                 type="button"
                 onClick={handleSaveProfile}
-                disabled={!profileDirty || !profileName.trim() || isSavingProfile}
+                disabled={!profileDirty || !profileName.trim() || upiInvalid || isSavingProfile}
                 className="inline-flex h-11 items-center rounded-[14px] bg-[var(--primary)] px-[18px] text-[16px] font-bold text-[var(--on-primary)] shadow-xs transition hover:bg-[var(--primary-strong)] active:brightness-[0.93] disabled:opacity-40"
               >
                 {isSavingProfile ? "Saving…" : "Save changes"}

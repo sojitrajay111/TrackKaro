@@ -73,7 +73,8 @@ src/
 │   ├── expenses/             # Transaction forms, category pickers, filters
 │   ├── groups/               # Group cards, member standings, split logic
 │   ├── khata/                # Customer drawer, settle modal, statement generator
-│   ├── deals/                # Deal detail drawer
+│   ├── deals/                # Deal detail drawer, price alerts list
+│   ├── voice/                # Voice assistant drawer and Save card (opened from the header, "+ New" and the Assistant page)
 │   ├── insights/             # Spending charts
 │   ├── marketing/            # Scroll-reveal animation
 │   ├── sections/             # Landing page hero, features, how it works, comparison, FAQ
@@ -95,13 +96,13 @@ src/
 - **Domain endpoints** are injected individually:
   - `transactionsApi.ts` — Transactions CRUD, bill scans, AI text parsing
   - `budgetsApi.ts` — Monthly category spending limits and threshold alerts
-  - `khataApi.ts` — Peer-to-peer customer accounts, entries, settlements, PDF/WhatsApp statements
-  - `groupsApi.ts` — Split groups, 4 split strategies (equal, exact, percent, shares), debt simplification
+  - `khataApi.ts` — Peer-to-peer customer accounts, entries, settlements, PDF/WhatsApp statements, split with friends (`POST /khata/split`)
+  - `groupsApi.ts` — Split groups, 4 split strategies (equal, exact, percent, shares), debt simplification, recently deleted + restore, expense history, leave, archive
   - `remindersApi.ts` — Bill reminders with auto-roll forward on payment and undo
   - `subscriptionsApi.ts` — Recurring subscriptions and overlap/duplicate alerts
   - `tasksApi.ts` — Planner tasks with `dueDate`, `dueTime`, `priority`, and status
-  - `dealsApi.ts` — Live product discovery, wishlist, search paging
-  - `assistantApi.ts` — AI financial recommendations and natural-language prompt handling
+  - `dealsApi.ts` — Live product discovery, wishlist, search paging, price alerts (`GET /deals/alerts`)
+  - `assistantApi.ts` — AI financial recommendations and natural-language prompt handling, voice commands (`POST /assistant/voice-intent`, never saves; logic in `lib/voice-assistant.ts` is ported from the app)
   - `authApi.ts` — Sessions, login, signup, token refreshes, clear all data (`DELETE /account/data`)
   - `notificationsApi.ts` — In-app alerts and notifications
 - **Cross-domain cache invalidation:** A mutation in one domain invalidates related tags across domains (e.g. confirming a group expense invalidates `Groups`, `Transactions`, and `Budgets`).

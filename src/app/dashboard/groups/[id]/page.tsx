@@ -8,8 +8,11 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { avatarTint, initialsOf } from "@/lib/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GroupExpenseModal, GroupFormModal, SettleModal } from "@/components/groups/group-modals";
+import { DeletedExpensesModal, ExpenseHistory } from "@/components/groups/expense-records";
 import { apiErrorMessage, fmtINR, shareOrCopy } from "@/lib/form";
 import {
+  useArchiveGroupMutation,
+  useLeaveGroupMutation,
   useDeleteGroupExpenseMutation,
   useDeleteGroupMutation,
   useGetGroupBalancesQuery,
@@ -77,6 +80,11 @@ export default function GroupDetailPage() {
   const [viewing, setViewing] = useState<GroupExpense | null>(null);
   const [viewOpen, setViewOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<"group" | GroupExpense | null>(null);
+  const [showDeleted, setShowDeleted] = useState(false);
+  const [archiveGroup, { isLoading: archiving }] = useArchiveGroupMutation();
+  const [leaveGroup, { isLoading: leaving }] = useLeaveGroupMutation();
+  /** Leave dialog: `warning` is set while money is still owed, and leaving then needs `force`. */
+  const [leave, setLeave] = useState<{ warning: string | null } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -160,6 +168,34 @@ export default function GroupDetailPage() {
   const myShare = group.expenses.filter((e) => !e.isSettlement).reduce((s, e) => s + (e.splits.find((x) => x.memberName === me)?.amount ?? 0), 0);
   const myNet = balances.find((b) => b.name === me)?.net ?? 0;
 
+  const askLeave = () => {
+    setError(null);
+    setLeave({
+      warning: myNet > 0.004 ? `You are still owed ${fmtINR(myNet)} in this group.` : myNet < -0.004 ? `You still owe ${fmtINR(myNet)} in this group.` : null,
+    });
+  };
+  const doLeave = async () => {
+    if (!leave) return;
+    setError(null);
+    try {
+      await leaveGroup({ groupId: group.id, force: leave.warning !== null }).unwrap();
+      router.push("/dashboard/groups");
+    } catch (err) {
+      const message = apiErrorMessage(err, "Couldn't leave the group. Try again.");
+      // Not settled after all (balances changed meanwhile): say so and ask again.
+      if ((err as { status?: unknown })?.status === 409) setLeave({ warning: message });
+      else setError(message);
+    }
+  };
+  const toggleArchive = async () => {
+    try {
+      await archiveGroup({ groupId: group.id, archived: !group.archived }).unwrap();
+      flash(group.archived ? "Back in your groups" : "Archived. Find it under Archived in your groups.");
+    } catch (err) {
+      flash(apiErrorMessage(err, "Couldn't update the group. Try again."));
+    }
+  };
+
   const openExpense = (e: GroupExpense) => {
     setViewing(e);
     setViewOpen(true);
@@ -191,6 +227,7 @@ export default function GroupDetailPage() {
     "inline-flex h-8 items-center justify-center gap-1.5 rounded-[10px] border border-border bg-surface px-[11px] text-[14px] font-bold text-foreground transition hover:bg-surface-muted";
   const card = "rounded-[22px] border border-border bg-surface p-5 shadow-xs";
   const tile = "min-w-0 rounded-[16px] border border-border bg-surface px-4 py-3";
+  const leftNames = new Set(group.members.filter((m) => m.hasLeft).map((m) => m.name));
   const members = group.members.length ? group.members : [{ id: "you", name: "You" }];
 
   return (
@@ -266,6 +303,17 @@ export default function GroupDetailPage() {
           <button type="button" onClick={() => share(buildSummary(group, balances, settlements), "Summary copied")} className={btnXs}>
             Share summary
           </button>
+          <button type="button" onClick={() => setShowDeleted(true)} className={btnXs}>
+            Recently deleted
+          </button>
+          <button type="button" onClick={() => void toggleArchive()} disabled={archiving} title="Only changes your own list" className={`${btnXs} disabled:opacity-50`}>
+            {group.archived ? "Unarchive" : "Archive"}
+          </button>
+          {!isOwner && (
+            <button type="button" onClick={askLeave} className={`${btnXs} !text-[var(--bad)]`}>
+              Leave group
+            </button>
+          )}
           {isOwner && (
             <>
               <button type="button" onClick={() => setEditingGroup(true)} className={btnXs}>
@@ -359,6 +407,7 @@ export default function GroupDetailPage() {
               {group.members.map((m) => (
                 <option key={m.id} value={m.name}>
                   {m.name}
+                  {m.hasLeft ? " (left)" : ""}
                 </option>
               ))}
             </select>
@@ -470,7 +519,10 @@ export default function GroupDetailPage() {
                     >
                       {initialsOf(b.name)}
                     </span>
-                    <b className="min-w-0 flex-1 truncate font-bold text-foreground">{b.name}</b>
+                    <b className="min-w-0 flex-1 truncate font-bold text-foreground">
+                      {b.name}
+                      {leftNames.has(b.name) && <span className="font-semibold text-foreground-muted"> · left</span>}
+                    </b>
                     <b
                       className="font-extrabold num"
                       style={{ color: b.net > 0.004 ? "var(--good)" : b.net < -0.004 ? "var(--bad)" : "var(--muted)" }}
@@ -623,6 +675,7 @@ export default function GroupDetailPage() {
                 </div>
               </div>
             )}
+            <ExpenseHistory key={viewing.id} groupId={group.id} expenseId={viewing.id} />
           </>
         )}
       </Drawer>
@@ -641,10 +694,29 @@ export default function GroupDetailPage() {
         description={
           confirmDelete === "group"
             ? "All expenses and settlements in it are deleted for everyone. This can't be undone."
-            : "Balances are recalculated without it."
+            : "Balances are recalculated without it. You can bring it back from Recently deleted for 30 days."
         }
         confirmLabel={confirmDelete === "group" ? "Delete group" : "Delete"}
       />
+
+      <ConfirmDialog
+        isOpen={leave !== null}
+        onCancel={() => {
+          setLeave(null);
+          setError(null);
+        }}
+        onConfirm={doLeave}
+        isWorking={leaving}
+        error={error}
+        title={leave?.warning ? "Leave without settling up?" : "Leave this group?"}
+        description={
+          leave?.warning
+            ? `${leave.warning} If you leave now, it stays unsettled and you won't see the group any more.`
+            : "You won't see it any more. Past expenses keep your name."
+        }
+        confirmLabel={leave?.warning ? "Leave anyway" : "Leave group"}
+      />
+      <DeletedExpensesModal groupId={group.id} isOpen={showDeleted} onClose={() => setShowDeleted(false)} onRestored={(title) => flash(`Restored: ${title}`)} />
 
       <GroupFormModal isOpen={editingGroup} onClose={() => setEditingGroup(false)} group={group} />
       <GroupExpenseModal

@@ -1,6 +1,18 @@
 import type { KhataEntry } from '@/store/types';
 import { apiSlice } from './apiSlice';
 
+export type SplitWithFriendsRequest = {
+  title: string;
+  totalAmount: number;
+  date: string;
+  /** Everyone but me; my share is the rest of the total. */
+  friends: { personName: string; phone?: string; amount: number }[];
+  /** A friend's name; left out when I paid. */
+  paidBy?: string;
+  /** Also add my own share to my spending, under this category. */
+  spendingCategory?: string;
+};
+
 export const khataApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getKhataEntries: builder.query<KhataEntry[], void>({
@@ -48,6 +60,12 @@ export const khataApi = apiSlice.injectEndpoints({
           patchResult.undo();
         }
       },
+    }),
+
+    /** One expense split with friends, straight into khata (no group). */
+    splitWithFriends: builder.mutation<{ entries: KhataEntry[]; myShare: number }, SplitWithFriendsRequest>({
+      query: (body) => ({ url: '/khata/split', method: 'POST', body }),
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: 'Khata', id: 'LIST' }, 'Transactions', 'Budgets']),
     }),
 
     // Edit an entry (PATCH /khata/:id). Optimistic so the ledger updates at once.
@@ -119,6 +137,7 @@ export const khataApi = apiSlice.injectEndpoints({
 export const {
   useGetKhataEntriesQuery,
   useAddKhataEntryMutation,
+  useSplitWithFriendsMutation,
   useToggleKhataStatusMutation,
   useUpdateKhataEntryMutation,
   useDeleteKhataEntryMutation,

@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { RecordExpenseModal } from "@/components/ui/record-expense-modal";
 import { NewMenu } from "./new-menu";
 import { MobileNav } from "./mobile-nav";
+import { openVoiceAssistant } from "@/components/voice/open-voice";
 import { SearchPalette } from "./search-palette";
 import { useGetBudgetsQuery } from "@/store/api/budgetsApi";
 import { useGetTransactionsQuery } from "@/store/api/transactionsApi";
@@ -68,7 +69,7 @@ export function DashboardHeader() {
       <header className="shrink-0 z-30 w-full pt-3 pb-3 transition-all">
         <div className="flex items-center justify-between gap-3 px-4 sm:px-8">
           {/* Left: Mobile Brand Mark + Finder Button */}
-          <div className="flex items-center gap-3 flex-1 max-w-xl">
+          <div className="flex min-w-0 items-center gap-3 flex-1 max-w-xl">
             {/* Phone menu (the sidebar is hidden below lg) */}
             <MobileNav />
             {/* Mobile Brand Mark */}
@@ -84,10 +85,10 @@ export function DashboardHeader() {
             <button
               type="button"
               onClick={() => setShowSearch(true)}
-              className="flex-1 max-w-md h-[42px] px-3.5 rounded-[12px] bg-surface hover:bg-surface-muted border border-border text-foreground-muted hover:text-foreground text-[15px] flex items-center justify-between transition-all shadow-xs"
+              className="min-w-0 flex-1 max-w-md h-[42px] px-3 sm:px-3.5 rounded-[12px] bg-surface hover:bg-surface-muted border border-border text-foreground-muted hover:text-foreground text-[15px] flex items-center justify-between transition-all shadow-xs"
               aria-label="Search (⌘K)"
             >
-              <div className="flex items-center gap-2.5 truncate">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <svg
                   width="17"
                   height="17"
@@ -102,7 +103,8 @@ export function DashboardHeader() {
                   <circle cx="11" cy="11" r="6.5" />
                   <path d="m16 16 4 4" />
                 </svg>
-                <span className="truncate">Search transactions, khata, budgets…</span>
+                <span className="truncate max-sm:hidden">Search transactions, khata, budgets…</span>
+                <span className="truncate sm:hidden">Search</span>
               </div>
               <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[12px] font-bold num bg-surface-muted border border-border text-foreground-sub shadow-2xs">
                 ⌘K
@@ -111,7 +113,7 @@ export function DashboardHeader() {
           </div>
 
           {/* Right Tools: Today pill, Theme switcher, Notifications, "+ New" */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* Today Live Date */}
             <div className="hidden md:inline-flex items-center gap-2 h-11 px-3.5 rounded-[14px] bg-surface border border-border text-[15px] font-bold text-foreground shadow-xs">
               <span className="w-2 h-2 rounded-full bg-[#1f8366] inline-block animate-pulse" />
@@ -131,6 +133,19 @@ export function DashboardHeader() {
                 <span className={monthLine.tone === "bad" ? "text-[var(--bad)]" : "text-foreground"}>{monthLine.text}</span>
               </div>
             )}
+
+            {/* Voice assistant (on phones it is in the "+ New" menu, where there is room) */}
+            <button
+              type="button"
+              onClick={openVoiceAssistant}
+              aria-label="Voice assistant"
+              title="Voice assistant"
+              className="hidden sm:inline-flex h-11 w-11 items-center justify-center rounded-[14px] border border-border bg-surface text-foreground-sub shadow-xs transition hover:text-foreground hover:bg-surface-muted"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+              </svg>
+            </button>
 
             {/* Theme Toggle Button */}
             <ThemeToggle className="inline-flex h-11 w-11 items-center justify-center rounded-[14px] border border-border bg-surface text-foreground-sub shadow-xs transition hover:text-foreground hover:bg-surface-muted" />

@@ -4,7 +4,10 @@ import { Suspense, useEffect, useRef, useState, useMemo, type FormEvent } from "
 import { useRouter, useSearchParams } from "next/navigation";
 import { Modal, ModalField, ModalFooter, ModalSegmentedPicker } from "@/components/ui/modal";
 import { GroupFormModal, JoinGroupModal } from "@/components/groups/group-modals";
+import { SplitFriendsModal } from "@/components/khata/split-friends-modal";
 import { inputCls, todayKey, apiErrorMessage } from "@/lib/form";
+import { khataReminderMessage } from "@/lib/khata-message";
+import { useAppSelector } from "@/store";
 import { OnQueryParam } from "@/components/ui/query-param";
 import { ContactPickerButton } from "@/components/ui/contact-picker-button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,9 +70,18 @@ export default function KhataPage() {
     isLoading: loadingKhata,
   } = useGetKhataEntriesQuery();
   const {
-    data: expenseGroups = [],
+    data: allGroups = [],
     isLoading: loadingGroups,
   } = useGetGroupsQuery();
+  // Archived groups are listed on the Split Groups page only.
+  const expenseGroups = allGroups.filter((g) => !g.archived);
+  const myUpiId = useAppSelector((s) => s.auth.user?.upiId);
+  const [showSplit, setShowSplit] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const flash = (message: string) => {
+    setToast(message);
+    setTimeout(() => setToast(null), 2500);
+  };
 
   const [addKhataEntry, { isLoading: isAddingKhata }] = useAddKhataEntryMutation();
   const [deleteKhataEntry, { isLoading: isDeletingKhata }] = useDeleteKhataEntryMutation();
@@ -296,16 +308,7 @@ export default function KhataPage() {
 
   // Send WhatsApp Reminder
   const handleSendWhatsApp = (cust: CustomerSummary) => {
-    const formattedAmount = fmt(cust.netBalance);
-    let message = "";
-    if (cust.netBalance > 0) {
-      message = `Hi ${cust.personName}, gentle reminder that a payment of ${formattedAmount} is pending for your account on TrackKaro Khata. Please settle via UPI when free. Thank you!`;
-    } else if (cust.netBalance < 0) {
-      message = `Hi ${cust.personName}, just checking in regarding the pending balance of ${formattedAmount} I owe you on TrackKaro Khata. Let me know your UPI ID to settle up!`;
-    } else {
-      message = `Hi ${cust.personName}, our account on TrackKaro Khata is fully settled up! Thank you.`;
-    }
-
+    const message = khataReminderMessage(cust.personName, cust.netBalance, myUpiId);
     const cleanPhone = cust.phone ? cust.phone.replace(/[^\d]/g, "") : "";
     const url = cleanPhone
       ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
@@ -382,6 +385,12 @@ export default function KhataPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           {subTab === "personal" ? (
             <>
+              <button type="button" onClick={() => setShowSplit(true)} className={btnGhost} title="Split one bill with friends, no group needed">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M21 20a6 6 0 0 0-4-5.6" />
+                </svg>
+                Split with friends
+              </button>
               <button type="button" onClick={() => handleOpenAdd("took")} className={btnGhost} title="Record money you took or received">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--good)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 5v14M6 13l6 6 6-6" />
@@ -938,6 +947,15 @@ export default function KhataPage() {
         description="All expenses and settlements in it are deleted too. This can't be undone."
         confirmLabel="Delete group"
       />
+      <SplitFriendsModal isOpen={showSplit} onClose={() => setShowSplit(false)} people={customerSummaries} onSaved={flash} />
+      {toast && (
+        <div
+          role="status"
+          className="tk-pop fixed bottom-24 lg:bottom-6 left-1/2 z-[220] -translate-x-1/2 rounded-[14px] bg-[var(--primary)] px-4 py-2.5 text-[15px] font-bold text-[var(--on-primary)] shadow-[var(--shadow-pop)]"
+        >
+          {toast}
+        </div>
+      )}
       {/* DRAWER: GROUP DETAILS (Kesta contact-style, animated) */}
       <GroupDrawer
         group={selectedGroup}

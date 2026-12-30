@@ -137,6 +137,7 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
 `/dashboard/groups`, `/dashboard/groups/[id]`, `/dashboard/groups/confirmations`
 
 - **Create, join (with an invite code), edit and delete** groups.
+- **Split with friends** without a group: each friend's share goes into their khata.
 - **Group page:**
   - **Spent together,** **your share** and **your balance**.
   - **Add, edit and delete expenses:**
@@ -146,7 +147,9 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
   - **Suggested payments,** with a **Simplify debts** switch that only the owner can change:
     - On (the default) shows the fewest payments.
     - Off shows what each pair of people owes each other.
-  - **Settle up** between members: records the payment; it doesn't open a UPI app.
+  - **Settle up** between members. When you're paying, **Pay with UPI** opens your UPI app on a phone with the amount filled in; you still record the payment.
+  - **Recently deleted:** restore a deleted expense for 30 days. **Edit history** shows who changed what.
+  - **Archive** the group for yourself, or **leave** it.
   - **Activity:** every expense and settlement, newest first, with search.
   - **Invite code** to share.
   - Only the group's owner or the person who added an expense can change it. Others see a note instead of Edit and Delete.
@@ -209,6 +212,7 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
   - a **"Should you buy this?"** check against your real spending, budget and balance;
   - **price alerts** and **share** (prices are checked once a day; the notification appears in the app and in the website's notifications);
   - a link to the store's page.
+- **Your price alerts:** a list of every alert you've set, with its target price.
 - Store links open the store directly, and the click is recorded. It can be an affiliate link, but only for approved stores and only once that's switched on.
 
 ## 14. AI Assistant
@@ -217,7 +221,7 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
 
 - **Chat about your money,** with **Try asking** prompts to get started.
 - **Creates reminders:** "remind me tomorrow at 4:55 PM to pay the pizza bill" adds the task with its date and time (AI reads it; rules take over if the AI is unavailable). It shows in Tasks and the calendar here, and the phone app rings at that time (once the app has been opened since the task was added, so it can schedule the reminder).
-- **Voice questions** through the browser's speech recognition.
+- **Tracker voice assistant:** speak or type in English, Hindi or Gujarati to add expenses, khata, group splits, tasks, bills and subscriptions, or ask a question. It asks for missing details, shows a card to check before saving, and speaks its replies.
 - **How it works** panel explaining what the assistant can see and do.
 
 ## 15. Notifications
@@ -262,7 +266,7 @@ These work differently from the app because of what browsers allow:
 |---|---|
 | Push notifications | Only while TrackKaro is open in a tab. Alerts with the tab closed (web push) aren't planned for now. |
 | Import a phone contact | Only in browsers with the Contact Picker (Chrome on Android). |
-| Voice | Chrome, Edge and Safari. Not Firefox. |
+| Voice | Chrome, Edge and Safari. In Firefox, type instead. |
 
 ---
 
@@ -277,12 +281,12 @@ These work differently from the app because of what browsers allow:
 | Expenses | Search/filter, add (manual, AI, voice, scan), edit, delete, `?category=` | `/dashboard/expenses` |
 | Budgets | Daily and category charts, limits with −/+, tap to see payments, oldest dues | `/dashboard/spending` |
 | Khata | Totals, ledgers, settle all, edit, WhatsApp, call, statements | `/dashboard/khata` |
-| Split Groups | 4 split types, bill scan, Simplify debts on/off, settle up, confirmations | `/dashboard/groups` |
+| Split Groups | 4 split types, bill scan, Simplify debts on/off, settle up with UPI, restore, history, archive, leave, confirmations | `/dashboard/groups` |
 | Bills | Repeats, roll forward, undo, mark paid | `/dashboard/reminders` |
 | Subscriptions | Renewals and totals | `/dashboard/subscriptions` |
 | Voice reminders | Say or type a reminder in the Assistant and it becomes a task with its date and time | `/dashboard/assistant` |
 | Tasks | Add/edit with due dates, times, agenda time badges, priorities, notes | `/dashboard/tasks` |
 | Calendar | Month grid, hover previews, add to a day, mark paid | `/dashboard/calendar` |
 | Deals | Live search, lazy loading with prefetch, filters, wishlist, detail, buy check, alerts | `/dashboard/deals` |
-| AI Assistant | Chat, prompts, voice | `/dashboard/assistant` |
+| AI Assistant | Chat, prompts, Tracker voice assistant | `/dashboard/assistant` |
 | Settings | Profile, theme, language, notifications, PDF report, JSON backup, clear data, delete account, log out everywhere | `/dashboard/settings` |
