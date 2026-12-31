@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: `How ${SITE.name} collects, uses and protects your data.`,
 };
 
-const UPDATED = "22 September 2026";
+const UPDATED = "31 December 2026";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -74,6 +74,7 @@ export default function PrivacyPolicyPage() {
               <><strong className="text-foreground">Google Gemini API</strong> — processes AI assistant prompts, receipt images and deal-search queries. Subject to Google&rsquo;s own privacy terms.</>,
               <><strong className="text-foreground">Gmail SMTP</strong> — delivers password-reset OTP emails to the address you registered with.</>,
               <><strong className="text-foreground">MongoDB Atlas</strong> — hosts our database; all data is encrypted in transit (TLS/HTTPS) and at rest.</>,
+              <><strong className="text-foreground">Vercel Web Analytics (website only)</strong> — counts visits to our website: the page, the site you came from, your approximate location, and your browser and device type. It doesn&rsquo;t use third-party cookies, and we remove search words, names and record IDs from page addresses before they are sent.</>,
               <><strong className="text-foreground">Google AdMob (Advertising)</strong> — displays contextual, non-personalized banner, native, and interstitial advertisements strictly limited to the Deals discovery feed and group bill splits. No personal financial records, khata ledger entries, or banking details are shared with Google AdMob.</>,
               <><strong className="text-foreground">Cuelinks &amp; E-Commerce Partners (Affiliate Links)</strong> — deal links to third-party platforms (such as Amazon India) may route through affiliate networks like Cuelinks. If you choose to make a purchase, TrackKaro may earn a referral commission at no additional cost to you. External merchant websites operate under their own independent privacy policies.</>,
             ]}
@@ -133,7 +134,7 @@ export default function PrivacyPolicyPage() {
 
         <LegalSection id="international" n={9} title="International Data Transfers">
           <p>
-            Our infrastructure and the third-party providers listed above (Google, MongoDB Atlas) may process
+            Our infrastructure and the third-party providers listed above (Google, MongoDB Atlas, Vercel) may process
             data outside of India. Where this happens, we rely on those providers&rsquo; own security and
             compliance safeguards.
           </p>

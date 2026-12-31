@@ -7,6 +7,7 @@ import { StoreProvider } from "@/store/provider";
 import { I18nProvider } from "@/i18n";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { SiteAnalytics } from "@/components/site-analytics";
 import { SITE } from "@/lib/site";
 
 const manrope = Manrope({
@@ -59,6 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </I18nProvider>
           </StoreProvider>
         </ThemeProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );
