@@ -4,18 +4,6 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
 
 **Last checked against the code:** 29 Dec 2026. The website and the app use the same backend and account, so a change made in one shows up in the other.
 
-## ✨ New look (Nov–Dec 2026)
-
-- Warm cream page, deep-green sidebar and softer cards. The plan and progress are in [`UI_UX_PLAN.md`](UI_UX_PLAN.md).
-- **Headline figures** on the Overview (balance, spent, income, khata) that count up.
-- **Floating tab bar on phones:** Home, Expenses, Khata, Calendar and More.
-
-## ✨ Voice reminders & task times
-
-- **Voice task parsing:** Type or say *"remind me tomorrow at 4:55 PM to pay the pizza bill"* in the AI Assistant. TrackKaro works out the task's title, date and time automatically (AI-driven with fallback rules), scheduling it directly into Tasks and the Calendar.
-- **Task times:** add an optional time when you create or edit a task.
-- **Calendar & Agenda time badges:** Scheduled tasks render with an emerald clock badge and formatted time (`05:00 PM`) in day agendas and overview lists.
-
 ---
 
 ## Quick navigation
@@ -170,8 +158,8 @@ Everything you can do on the **TrackKaro website**: the public marketing site an
 `/dashboard/subscriptions`
 
 - **Upcoming renewals,** soonest first, with monthly and yearly totals.
-- **Overlap alert:** subscriptions the backend flags as duplicate or unused get a banner with the reason, a **Review** tag, and a **Could save / yr** total.
-- **Add, edit and delete** subscriptions (monthly or yearly).
+- **Overlap alert:** subscriptions that may do the same job get a banner with the reason, a **Review** tag, and a **Could save / yr** total.
+- **Add, edit and delete** subscriptions (monthly, quarterly or yearly).
 
 ## 11. Tasks
 
@@ -267,26 +255,3 @@ These work differently from the app because of what browsers allow:
 | Push notifications | Only while TrackKaro is open in a tab. Alerts with the tab closed (web push) aren't planned for now. |
 | Import a phone contact | Only in browsers with the Contact Picker (Chrome on Android). |
 | Voice | Chrome, Edge and Safari. In Firefox, type instead. |
-
----
-
-## Summary
-
-| Area | What you can do | Where |
-|---|---|---|
-| Marketing | Landing page, FAQ, Terms, Privacy, light/dark | `/`, `/terms`, `/privacy` |
-| Sign in | Split-screen login, sign-up, password reset | `/auth/*` |
-| Shell | Sidebar, phone tab bar, "+ New" with shortcuts, ⌘K search, tour | Every dashboard page |
-| Overview | Headline figures, this month chart, cash bridge, next two weeks, khata, budgets, deals by category | `/dashboard` |
-| Expenses | Search/filter, add (manual, AI, voice, scan), edit, delete, `?category=` | `/dashboard/expenses` |
-| Budgets | Daily and category charts, limits with −/+, tap to see payments, oldest dues | `/dashboard/spending` |
-| Khata | Totals, ledgers, settle all, edit, WhatsApp, call, statements | `/dashboard/khata` |
-| Split Groups | 4 split types, bill scan, Simplify debts on/off, settle up with UPI, restore, history, archive, leave, confirmations | `/dashboard/groups` |
-| Bills | Repeats, roll forward, undo, mark paid | `/dashboard/reminders` |
-| Subscriptions | Renewals and totals | `/dashboard/subscriptions` |
-| Voice reminders | Say or type a reminder in the Assistant and it becomes a task with its date and time | `/dashboard/assistant` |
-| Tasks | Add/edit with due dates, times, agenda time badges, priorities, notes | `/dashboard/tasks` |
-| Calendar | Month grid, hover previews, add to a day, mark paid | `/dashboard/calendar` |
-| Deals | Live search, lazy loading with prefetch, filters, wishlist, detail, buy check, alerts | `/dashboard/deals` |
-| AI Assistant | Chat, prompts, Tracker voice assistant | `/dashboard/assistant` |
-| Settings | Profile, theme, language, notifications, PDF report, JSON backup, clear data, delete account, log out everywhere | `/dashboard/settings` |
