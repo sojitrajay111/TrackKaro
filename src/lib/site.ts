@@ -23,8 +23,6 @@ export const SITE = {
   isAppStoreLive: Boolean(process.env.NEXT_PUBLIC_APP_STORE_URL?.trim()),
 } as const;
 
-export const isAnyStoreLive = SITE.isPlayStoreLive || SITE.isAppStoreLive;
-
 export const NAV_LINKS = [
   { href: "/#features", label: "Features" },
   { href: "/#how-it-works", label: "How it works" },

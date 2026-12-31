@@ -234,7 +234,6 @@ export const {
   useGetGroupExpenseHistoryQuery,
   useLeaveGroupMutation,
   useArchiveGroupMutation,
-  usePreviewInviteQuery,
   useLazyPreviewInviteQuery,
   useJoinGroupMutation,
   useGetPendingGroupConfirmationsQuery,

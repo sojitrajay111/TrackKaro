@@ -46,7 +46,7 @@ The website shares the same high-performance **NestJS + MongoDB** backend (`../T
 | **Core UI** | [React 19](https://react.dev/), [TypeScript 5](https://www.typescriptlang.org/) |
 | **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) with CSS variables design tokens |
 | **State & Data Fetching** | [Redux Toolkit](https://redux-toolkit.js.org/) + [RTK Query](https://redux-toolkit.js.org/rtk-query/overview) |
-| **Theming** | Custom provider with a `theme` cookie (Light / Dark / System). `next-themes` is still in `package.json` but unused |
+| **Theming** | Custom provider with a `theme` cookie (Light / Dark / System). |
 | **Icons** | Custom Lucide / Heroicons / SVG icon sets |
 | **Backend API** | NestJS + MongoDB REST API (`../TrackKaro-backend`) |
 

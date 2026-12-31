@@ -12,13 +12,6 @@ export interface MonthData {
   close: number;
 }
 
-export interface CategoryBreakdown {
-  name: string;
-  amount: number;
-  pct: number;
-  icon: string;
-  tint: "pine" | "amber" | "sky" | "slate";
-}
 interface CashBridgeProps {
   months: MonthData[];
   currencySymbol?: string;

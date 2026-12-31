@@ -149,29 +149,6 @@ export type ChatActionType =
   | 'affordability_check'
   | 'subscription_action';
 
-export interface AffordabilityPayload {
-  item: string;
-  requestedAmount: number;
-  verdict: 'safe' | 'caution' | 'danger';
-  verdictTitle: string;
-  verdictSubtitle: string;
-  metrics: {
-    currentBalance: number;
-    upcomingBills: number;
-    budgetRemaining: number;
-    safeSpendingLimit: number;
-  };
-  warning?: string;
-  actionButton?: {
-    label: string;
-    action: 'search_deals' | 'view_bills' | 'view_budgets';
-    params?: {
-      query?: string;
-      maxPrice?: number;
-    };
-  };
-}
-
 export type ChatMessage = {
   id: string;
   sender: 'user' | 'ai';
@@ -182,32 +159,6 @@ export type ChatMessage = {
 };
 
 export type NotificationType = 'bill' | 'deal' | 'price_drop' | 'insight' | 'activity';
-
-export type NotificationItem = {
-  id: string;
-  title: string;
-  message: string;
-  type: NotificationType;
-  time: string;
-  read: boolean;
-};
-
-export type MonthlySavingsPoint = {
-  month: string;
-  amount: number;
-};
-
-export type SavingsMetrics = {
-  totalSaved: number;
-  currentMonthSaved: number;
-  previousMonthSaved: number;
-  dealSavings: number;
-  couponSavings: number;
-  cashback: number;
-  avoidedExpenses: number;
-  potentialSavings: number;
-  monthlyHistory: MonthlySavingsPoint[];
-};
 
 export type GroupMember = {
   id: string;

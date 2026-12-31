@@ -22,8 +22,6 @@ export const CATEGORY_DEAL_SEARCH: Record<DealCategory, string> = {
   Food: "healthy snacks nuts dry fruits",
 };
 
-export const DEAL_SUGGESTIONS = ["wireless earbuds", "smartphones", "power bank", "home appliances", "running shoes", "bluetooth headphones"];
-
 export function mapSearchResponseToDeals(result: DealSearchResponse, searchQuery?: string, strict = false): Deal[] {
   if (result.status !== "success" || !result.deals?.length) return [];
   const mapped: Deal[] = result.deals.map((md) => ({

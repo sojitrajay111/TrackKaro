@@ -1,32 +1,9 @@
-import type { Deal, DealSearchResponse, MerchantDeal } from '@/store/types';
+import type { DealSearchResponse, MerchantDeal } from '@/store/types';
 import { apiSlice } from './apiSlice';
 
 export const dealsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    getDeals: builder.query<Deal[], void>({
-      query: () => '/deals',
-      providesTags: (result) =>
-        result
-          ? [...result.map((d) => ({ type: 'Deals' as const, id: d.id })), { type: 'Deals' as const, id: 'LIST' }]
-          : [{ type: 'Deals' as const, id: 'LIST' }],
-    }),
-
-    toggleDealTrack: builder.mutation<Deal, { id: string; targetPrice?: number }>({
-      query: ({ id, targetPrice }) => ({ url: `/deals/${id}/track`, method: 'PATCH', body: { targetPrice } }),
-      invalidatesTags: (_result, _error, { id }) => [{ type: 'Deals', id }, { type: 'Deals', id: 'LIST' }, 'Savings'],
-    }),
-
-    simulateDealDrop: builder.mutation<Deal, { id: string; targetPrice?: number }>({
-      query: ({ id, targetPrice }) => ({ url: `/deals/${id}/simulate-drop`, method: 'POST', body: { targetPrice } }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: 'Deals', id },
-        { type: 'Deals', id: 'LIST' },
-        'Notifications',
-        'Savings',
-      ],
-    }),
-
-    // Provider-neutral equivalent of toggleDealTrack/simulateDealDrop, for deals whose `id` is a
+    // Turns a price alert on or off, for deals whose `id` is a
     // MerchantOffer id (i.e. `deal.sourceEngine === 'provider'`) rather than a legacy `Deal` id —
     // calling the legacy routes with an offer id 404s (see SetPriceAlertSheet.tsx).
     setDealAlert: builder.mutation<
@@ -56,15 +33,6 @@ export const dealsApi = apiSlice.injectEndpoints({
       query: (offerId) => ({ url: `/deals/offers/${offerId}/click`, method: 'POST' }),
     }),
 
-    // The endpoint's response is the new provider-neutral envelope (see store/types.ts —
-    // DealSearchResponse), not a bare Deal[]. A 'provider'-mode success doesn't land in the
-    // legacy `Deal` collection `GET /deals` reads from, so this still invalidates 'Deals' for
-    // the 'legacy' engine's sake (which does persist there) — a 'provider'-mode search with no
-    // configured provider simply won't have anything new for that refetch to pick up yet.
-    searchRealDeals: builder.mutation<DealSearchResponse, string | void>({
-      query: (q) => ({ url: `/deals/search${q ? `?q=${encodeURIComponent(q)}` : ''}` }),
-    }),
-
     // Same endpoint as a cached query, for the website's Deals page: each search term is kept
     // for the backend's offer-cache window (~6h), so going back to a term is instant.
     // Cached per search term (and page): page 1 for the first screen, later pages on scroll.
@@ -79,13 +47,9 @@ export const dealsApi = apiSlice.injectEndpoints({
 });
 
 export const {
-  useGetDealsQuery,
-  useToggleDealTrackMutation,
-  useSimulateDealDropMutation,
   useSetDealAlertMutation,
   useGetDealAlertsQuery,
   useRecordDealClickMutation,
-  useSearchRealDealsMutation,
   useSearchDealsQuery,
   useLazySearchDealsQuery,
 } = dealsApi;
