@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Modal, ModalField, ModalFooter } from "@/components/ui/modal";
 import { CategoryTile } from "@/components/ui/category-icon";
-import { apiErrorMessage } from "@/lib/form";
+import { apiErrorMessage, fmtINR } from "@/lib/form";
 import { CATEGORIES } from "@/lib/finance";
 import { useSetBudgetMutation } from "@/store/api/budgetsApi";
 import type { CategoryName } from "@/store/types";
@@ -98,7 +98,7 @@ function LimitForm({
           <div className="min-w-0">
             <p className="font-extrabold text-foreground">{category}</p>
             <p className="text-[14px] text-foreground-muted">
-              {spent !== undefined ? `₹${spent.toLocaleString("en-IN")} spent this month` : "Monthly limit"}
+              {spent !== undefined ? `${fmtINR(spent)} spent this month` : "Monthly limit"}
             </p>
           </div>
         </div>
@@ -143,7 +143,7 @@ function LimitForm({
               Number(value) === q ? "border-transparent bg-foreground text-background" : "border-border bg-surface text-foreground hover:border-[var(--line-2)]"
             }`}
           >
-            ₹{q.toLocaleString("en-IN")}
+            {fmtINR(q)}
           </button>
         ))}
       </div>

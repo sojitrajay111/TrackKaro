@@ -49,7 +49,5 @@ export function StatTile({
 
 export const btnPrimary =
   "inline-flex h-11 items-center justify-center gap-2 rounded-[14px] bg-[var(--primary)] px-[18px] text-[16px] font-bold text-[var(--on-primary)] shadow-xs transition hover:bg-[var(--primary-strong)] active:brightness-[0.93] disabled:opacity-50";
-export const btnGhost =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-[14px] border border-border bg-surface px-[18px] text-[16px] font-bold text-foreground shadow-xs transition hover:bg-surface-muted active:brightness-[0.93]";
 export const btnSmall =
   "inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-bold transition";

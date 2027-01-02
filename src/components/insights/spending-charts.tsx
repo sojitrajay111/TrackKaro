@@ -2,6 +2,7 @@
 
 import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { CategoryName, Transaction } from "@/store/types";
+import { fmtINR } from "@/lib/form";
 
 /* Shared spending maths and charts, used by the Spending insights page and the Overview. */
 
@@ -31,8 +32,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const monthKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 export const dayLabel = (d: Date) => `${MONTHS[d.getMonth()]} ${d.getDate()}`;
-
-export const fmt = (v: number) => `₹${Math.round(Math.abs(v)).toLocaleString("en-IN")}`;
 
 export function fmtShort(v: number) {
   const a = Math.abs(v);
@@ -206,8 +205,8 @@ export function DailyChart({ days }: { days: DayPoint[] }) {
           style={{ left: `clamp(70px, ${(x(hover) / W) * 100}%, calc(100% - 70px))` }}
         >
           <b className="block text-foreground">{dayLabel(h.date)}</b>
-          <span className="block text-foreground-sub tabular-nums">Spent {fmt(h.cur)}</span>
-          <span className="block text-foreground-muted tabular-nums">Previous {fmt(h.prev)}</span>
+          <span className="block text-foreground-sub tabular-nums">Spent {fmtINR(h.cur)}</span>
+          <span className="block text-foreground-muted tabular-nums">Previous {fmtINR(h.prev)}</span>
         </div>
       )}
     </div>
@@ -327,22 +326,22 @@ export function CategoryDonut({ slices, size = 150 }: { slices: CategorySlice[];
   );
 }
 
-/** Legend rows for the donut: colour, name, amount, share. */
+/** Legend rows for the donut: colour, name, amount, share. A long name shortens; an amount never does. */
 export function CategoryLegend({ slices }: { slices: CategorySlice[] }) {
   const total = slices.reduce((s, c) => s + c.amount, 0);
   return (
-    <table className="w-full table-fixed text-[14px]">
+    <table className="w-full text-[14px]">
       <caption className="sr-only">Spending by category</caption>
       <tbody>
         {slices.map((c) => (
           <tr key={c.name}>
-            <th scope="row" className="py-1.5 text-left font-medium text-foreground">
+            <th scope="row" className="w-full max-w-0 py-1.5 text-left font-medium text-foreground">
               <span className="flex min-w-0 items-center gap-2">
                 <i className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: c.color }} />
                 <span className="truncate">{c.name}</span>
               </span>
             </th>
-            <td className="w-[6.5rem] truncate py-1.5 text-right tabular-nums text-foreground">{fmt(c.amount)}</td>
+            <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums text-foreground">{fmtINR(c.amount)}</td>
             <td className="py-1.5 pl-2 text-right tabular-nums text-foreground-muted w-11">
               {Math.round((c.amount / total) * 100)}%
             </td>

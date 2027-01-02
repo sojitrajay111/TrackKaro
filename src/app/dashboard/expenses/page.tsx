@@ -8,7 +8,7 @@ import { TransactionDetail } from "@/components/expenses/transaction-detail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Modal, ModalField, ModalFooter, ModalSegmentedPicker } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { inputCls, todayKey } from "@/lib/form";
+import { fmtINR, inputCls, todayKey } from "@/lib/form";
 import {
   useGetTransactionsQuery,
   useAddTransactionMutation,
@@ -182,7 +182,6 @@ export default function ExpensesPage() {
   }, [transactions, budgets, currentYearMonth]);
 
   // Format currency
-  const fmt = (val: number) => `₹${Math.abs(val).toLocaleString("en-IN")}`;
 
   // Form Submit Handler
   const handleAddSubmit = async (e: FormEvent) => {
@@ -519,11 +518,11 @@ export default function ExpensesPage() {
           <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
               { label: "Payments", value: String(summary.count), tone: "text-foreground" },
-              { label: "Money in", value: fmt(summary.moneyIn), tone: "text-[var(--good)]" },
-              { label: "Money out", value: fmt(summary.moneyOut), tone: "text-foreground" },
+              { label: "Money in", value: fmtINR(summary.moneyIn), tone: "text-[var(--good)]" },
+              { label: "Money out", value: fmtINR(summary.moneyOut), tone: "text-foreground" },
               {
                 label: "Net",
-                value: `${summary.net < 0 ? "−" : summary.net > 0 ? "+" : ""}${fmt(summary.net)}`,
+                value: `${summary.net < 0 ? "−" : summary.net > 0 ? "+" : ""}${fmtINR(summary.net)}`,
                 tone: summary.net < 0 ? "text-[var(--bad)]" : summary.net > 0 ? "text-[var(--good)]" : "text-foreground",
               },
             ].map((t) => (
@@ -584,7 +583,7 @@ export default function ExpensesPage() {
                             <span className="text-[13px] uppercase tracking-[0.06em]">{dayLabel(day.date)}</span>
                             <em className={`float-right not-italic num ${day.net > 0 ? "text-[var(--good)]" : ""}`}>
                               {day.net > 0 ? "+" : day.net < 0 ? "−" : ""}
-                              {fmt(day.net)}
+                              {fmtINR(day.net)}
                             </em>
                           </td>
                         </tr>
@@ -616,7 +615,7 @@ export default function ExpensesPage() {
                               </td>
                               <td className={`border-b border-border px-3 py-[11px] text-right font-extrabold whitespace-nowrap num ${isIncome ? "text-[var(--good)]" : "text-foreground"}`}>
                                 {isIncome ? "+" : "−"}
-                                {fmt(tx.amount)}
+                                {fmtINR(tx.amount)}
                               </td>
                               <td className="border-b border-border px-1 py-[11px] text-right">
                                 <button
@@ -668,7 +667,7 @@ export default function ExpensesPage() {
                     {budgetPercent}% <span className="text-[17px] font-bold text-foreground-muted">of your budget spent</span>
                   </p>
                   <p className="mt-1 text-[14px] font-[650] text-foreground-muted">
-                    {fmt(monthExpenses)} of {fmt(totalBudgetLimit)} · {fmt(Math.max(0, totalBudgetLimit - monthExpenses))} left · {fmt(dailyAvg)}/day
+                    {fmtINR(monthExpenses)} of {fmtINR(totalBudgetLimit)} · {fmtINR(Math.max(0, totalBudgetLimit - monthExpenses))} left · {fmtINR(Math.round(dailyAvg))}/day
                   </p>
                 </>
               ) : (
@@ -711,7 +710,7 @@ export default function ExpensesPage() {
                       <div className="min-w-0">
                         <h3 className="truncate text-[15px] font-extrabold text-foreground">{item.category}</h3>
                         <p className="text-[13px] font-semibold text-foreground-muted">
-                          {item.limit > 0 ? `Limit ${fmt(item.limit)}` : "No limit set"}
+                          {item.limit > 0 ? `Limit ${fmtINR(item.limit)}` : "No limit set"}
                         </p>
                       </div>
                     </div>
@@ -728,9 +727,9 @@ export default function ExpensesPage() {
                   </div>
                   <div className="pointer-events-none relative space-y-1.5">
                     <div className="flex justify-between text-[14px] font-bold">
-                      <span className="text-foreground num">{fmt(item.spent)} spent</span>
+                      <span className="text-foreground num">{fmtINR(item.spent)} spent</span>
                       <span className="num" style={{ color: item.limit > 0 ? color : undefined }}>
-                        {item.limit > 0 ? (item.isOver ? `${fmt(item.spent - item.limit)} over` : `${item.percent}%`) : "—"}
+                        {item.limit > 0 ? (item.isOver ? `${fmtINR(item.spent - item.limit)} over` : `${item.percent}%`) : "—"}
                       </span>
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--well)]">
@@ -762,7 +761,7 @@ export default function ExpensesPage() {
                         <span className="flex justify-between text-[14px] font-bold">
                           <span className="text-foreground">{cat.category}</span>
                           <span className="text-foreground num">
-                            {fmt(cat.spent)} <span className="font-semibold text-foreground-muted">· {pctOfTotal}%</span>
+                            {fmtINR(cat.spent)} <span className="font-semibold text-foreground-muted">· {pctOfTotal}%</span>
                           </span>
                         </span>
                         <span className="block h-[5px] w-full overflow-hidden rounded-full bg-[var(--well)]">
@@ -792,7 +791,7 @@ export default function ExpensesPage() {
                     <span className="flex justify-between text-[14px] font-bold">
                       <span className="text-foreground">{pm}</span>
                       <span className="text-foreground num">
-                        {fmt(total)} <span className="font-semibold text-foreground-muted">· {pct}%</span>
+                        {fmtINR(total)} <span className="font-semibold text-foreground-muted">· {pct}%</span>
                       </span>
                     </span>
                     <span className="block h-[5px] w-full overflow-hidden rounded-full bg-[var(--well)]">
@@ -952,7 +951,7 @@ export default function ExpensesPage() {
               </p>
             </div>
             <b className={`shrink-0 text-[18px] font-extrabold tracking-[-0.02em] num ${deletePreview.type === "income" ? "text-[var(--good)]" : "text-foreground"}`}>
-              {deletePreview.type === "income" ? "+" : "−"}₹{deletePreview.amount.toLocaleString("en-IN")}
+              {deletePreview.type === "income" ? "+" : "−"}{fmtINR(deletePreview.amount)}
             </b>
           </div>
         )}

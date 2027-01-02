@@ -6,11 +6,11 @@ import { CategoryTile } from "@/components/ui/category-icon";
 import { CATEGORIES } from "@/lib/finance";
 import { useUpdateTransactionMutation } from "@/store/api/transactionsApi";
 import type { CategoryName, PaymentMethod, Transaction, TransactionScope } from "@/store/types";
+import { fmtINR } from "@/lib/form";
 
 const METHODS: PaymentMethod[] = ["UPI", "Credit Card", "Debit Card", "Cash", "Net Banking"];
 const SCOPES: TransactionScope[] = ["Personal", "Work", "Family"];
 
-const inr = (v: number) => `₹${Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
 function longDate(date: string) {
   const [y, m, d] = (date || "").slice(0, 10).split("-").map(Number);
@@ -61,7 +61,7 @@ export function TransactionDetail({
         <small>{isIncome ? "Received" : "Paid"}</small>
         <b className={`num ${isIncome ? "up" : ""}`}>
           {isIncome ? "+" : "−"}
-          {inr(Math.round(counted * 100) / 100)}
+          {fmtINR(Math.round(counted * 100) / 100)}
         </b>
         <small>
           via {tx.paymentMethod || "—"}

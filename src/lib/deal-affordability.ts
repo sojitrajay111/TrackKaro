@@ -1,6 +1,8 @@
 import type { BillReminder, CategoryBudget, CategoryName, Deal, Transaction } from "@/store/types";
+import { fmtINR } from "@/lib/form";
 
-const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+// Estimates, so whole rupees (same wording as the app).
+const inr = (n: number) => fmtINR(Math.round(n));
 
 /** Which spending category a purchase would land in (same mapping as the app). */
 function expenseCategoryFor(dealCategory?: string): CategoryName {

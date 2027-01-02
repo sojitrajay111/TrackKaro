@@ -28,8 +28,8 @@ const SORTS: { value: SortBy; label: string }[] = [
 ];
 import type { Deal } from "@/store/types";
 import { Illustration } from "@/components/ui/illustration";
+import { fmtINR } from "@/lib/form";
 
-const fmt = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
 /** Used if a product image fails to load (same fallback the app uses). */
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80";
@@ -552,9 +552,9 @@ function DealCard({
         </h3>
 
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <span className="text-[26px] font-extrabold leading-none tracking-[-0.03em] text-foreground num">{fmt(price)}</span>
-          {deal.originalPrice > deal.currentPrice && <span className="text-[15px] font-semibold text-foreground-muted line-through num">{fmt(deal.originalPrice)}</span>}
-          {deal.savingsAmount > 0 && <span className="text-[14px] font-bold text-[var(--good)] num">Save {fmt(deal.savingsAmount)}</span>}
+          <span className="text-[26px] font-extrabold leading-none tracking-[-0.03em] text-foreground num">{fmtINR(price)}</span>
+          {deal.originalPrice > deal.currentPrice && <span className="text-[15px] font-semibold text-foreground-muted line-through num">{fmtINR(deal.originalPrice)}</span>}
+          {deal.savingsAmount > 0 && <span className="text-[14px] font-bold text-[var(--good)] num">Save {fmtINR(deal.savingsAmount)}</span>}
         </div>
 
         {(deal.purchaseCheck?.reason || deal.cashbackText) && (
@@ -576,7 +576,7 @@ function DealCard({
               <span className="mono truncate">{copied ? "Copied!" : deal.couponCode}</span>
             </button>
           ) : (
-            <span className="text-[14px] text-foreground-muted">{deal.deliveryCharge > 0 ? `+ ${fmt(deal.deliveryCharge)} delivery` : "Free delivery"}</span>
+            <span className="text-[14px] text-foreground-muted">{deal.deliveryCharge > 0 ? `+ ${fmtINR(deal.deliveryCharge)} delivery` : "Free delivery"}</span>
           )}
 
           {hasLink ? (

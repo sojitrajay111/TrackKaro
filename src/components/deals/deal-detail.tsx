@@ -10,8 +10,8 @@ import { useGetDealAlertsQuery, useSetDealAlertMutation } from "@/store/api/deal
 import { useGetRemindersQuery } from "@/store/api/remindersApi";
 import { useGetTransactionsQuery } from "@/store/api/transactionsApi";
 import type { Deal } from "@/store/types";
+import { fmtINR } from "@/lib/form";
 
-const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80";
 
 /** Decode HTML entities marketplaces leave in titles (same as the app's cleanDealProductTitle). */
@@ -55,7 +55,7 @@ function Footer({ deal, onOpenDeal }: { deal: Deal; onOpenDeal: (deal: Deal) => 
   const [shared, setShared] = useState(false);
   const url = deal.dealUrl || deal.sourceUrl || "";
   const share = async () => {
-    const text = `Check out this deal on TrackKaro: ${cleanTitle(deal.title)} for ${inr(deal.finalPrice)} on ${deal.platform}!`;
+    const text = `Check out this deal on TrackKaro: ${cleanTitle(deal.title)} for ${fmtINR(deal.finalPrice)} on ${deal.platform}!`;
     try {
       if (navigator.share) await navigator.share({ title: cleanTitle(deal.title), text, url });
       else {
@@ -156,12 +156,12 @@ function DealBody({ deal }: { deal: Deal }) {
       {/* Price */}
       <div className="d-big">
         <small>Deal price</small>
-        <b className="num">{inr(price)}</b>
+        <b className="num">{fmtINR(price)}</b>
         <small>
           {deal.originalPrice > price ? (
             <>
-              <span className="line-through">{inr(deal.originalPrice)}</span> ·{" "}
-              <span className="font-bold text-[var(--good)]">You save {inr(deal.savingsAmount || deal.originalPrice - price)}</span>
+              <span className="line-through">{fmtINR(deal.originalPrice)}</span> ·{" "}
+              <span className="font-bold text-[var(--good)]">You save {fmtINR(deal.savingsAmount || deal.originalPrice - price)}</span>
             </>
           ) : (
             "Current price"
@@ -174,7 +174,7 @@ function DealBody({ deal }: { deal: Deal }) {
         {[
           { icon: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", text: checked ? `Price checked ${checked}` : "Live price" },
           { icon: "M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6zM9 12l2 2 4-4", text: `Listing from ${deal.platform}` },
-          { icon: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z", text: deal.deliveryCharge > 0 ? `${inr(deal.deliveryCharge)} delivery` : "Free delivery" },
+          { icon: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z", text: deal.deliveryCharge > 0 ? `${fmtINR(deal.deliveryCharge)} delivery` : "Free delivery" },
         ].map((t) => (
           <div key={t.text} className="grid min-w-0 justify-items-center gap-1.5 rounded-[14px] border border-border bg-[var(--surface-2)] px-2 py-3 text-center">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -191,22 +191,22 @@ function DealBody({ deal }: { deal: Deal }) {
         <div className="d-rows">
           <div className="d-row">
             <span>List price</span>
-            <span className="num">{inr(deal.originalPrice)}</span>
+            <span className="num">{fmtINR(deal.originalPrice)}</span>
           </div>
           {discount > 0 && (
             <div className="d-row">
               <span>Discount</span>
-              <span className="num text-[var(--good)]">−{inr(discount)}</span>
+              <span className="num text-[var(--good)]">−{fmtINR(discount)}</span>
             </div>
           )}
           <div className="d-row">
             <span>Delivery</span>
-            <span className="num">{deal.deliveryCharge > 0 ? `+${inr(deal.deliveryCharge)}` : "Free"}</span>
+            <span className="num">{deal.deliveryCharge > 0 ? `+${fmtINR(deal.deliveryCharge)}` : "Free"}</span>
           </div>
           {otherOff > 0 && (
             <div className="d-row">
               <span>{deal.couponCode ? `Coupon ${deal.couponCode}` : "Other offers"}</span>
-              <span className="num text-[var(--good)]">−{inr(otherOff)}</span>
+              <span className="num text-[var(--good)]">−{fmtINR(otherOff)}</span>
             </div>
           )}
           {deal.cashbackText && (
@@ -217,7 +217,7 @@ function DealBody({ deal }: { deal: Deal }) {
           )}
           <div className="d-row">
             <span className="!font-extrabold !text-foreground">You pay</span>
-            <span className="num text-[17px] !font-extrabold">{inr(price)}</span>
+            <span className="num text-[17px] !font-extrabold">{fmtINR(price)}</span>
           </div>
         </div>
       </section>
@@ -235,12 +235,12 @@ function DealBody({ deal }: { deal: Deal }) {
         <div className="d-rows mt-2">
           <div className="d-row">
             <span>{money.cat} spent this month</span>
-            <span className="num">{inr(money.spent)}</span>
+            <span className="num">{fmtINR(money.spent)}</span>
           </div>
           <div className="d-row">
             <span>{money.cat} budget left</span>
             {money.left != null ? (
-              <span className={`num ${money.left - price < 0 ? "text-[var(--bad)]" : "text-[var(--good)]"}`}>{inr(Math.max(0, money.left))}</span>
+              <span className={`num ${money.left - price < 0 ? "text-[var(--bad)]" : "text-[var(--good)]"}`}>{fmtINR(Math.max(0, money.left))}</span>
             ) : (
               <Link href="/dashboard/spending" className="text-[var(--primary)] underline-offset-2 hover:underline">
                 Set a budget
@@ -249,7 +249,7 @@ function DealBody({ deal }: { deal: Deal }) {
           </div>
           <div className="d-row">
             <span>Your balance</span>
-            <span className="num">{inr(money.balance)}</span>
+            <span className="num">{money.balance < 0 ? "−" : ""}{fmtINR(money.balance)}</span>
           </div>
         </div>
       </section>
@@ -275,13 +275,13 @@ function PriceAlert({ deal }: { deal: Deal }) {
   const save = async (enabled: boolean) => {
     const value = Number(target);
     if (enabled && (!value || value <= 0 || value >= price)) {
-      setMsg(`Set a target below the current ${inr(price)}.`);
+      setMsg(`Set a target below the current ${fmtINR(price)}.`);
       return;
     }
     try {
       await setAlert({ offerId: deal.id, enabled, targetPrice: enabled ? value : undefined }).unwrap();
       setSaved(enabled);
-      setMsg(enabled ? `We'll notify you when it drops to ${inr(value)}.` : "Alert turned off.");
+      setMsg(enabled ? `We'll notify you when it drops to ${fmtINR(value)}.` : "Alert turned off.");
     } catch {
       setMsg("Couldn't save the alert. Try again.");
     }

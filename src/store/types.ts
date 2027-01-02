@@ -158,8 +158,6 @@ export type ChatMessage = {
   payload?: unknown;
 };
 
-export type NotificationType = 'bill' | 'deal' | 'price_drop' | 'insight' | 'activity';
-
 export type GroupMember = {
   id: string;
   name: string;

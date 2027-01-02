@@ -29,8 +29,3 @@ export const NAV_LINKS = [
   { href: "/#comparison", label: "Compare" },
   { href: "/#faq", label: "FAQ" },
 ] as const;
-
-export const LEGAL_LINKS = [
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms of Service" },
-] as const;

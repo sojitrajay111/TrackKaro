@@ -20,8 +20,15 @@ export const todayKey = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-export const fmtINR = (v: number) =>
-  `₹${Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+/**
+ * The one way to show rupees: Indian grouping, paise only when there are any ("₹1,200", "₹1,200.50").
+ * Never shows a sign; add "+" or "−" where it's used. Round first for averages and estimates.
+ */
+export const fmtINR = (v: number) => {
+  const amount = Math.round(Math.abs(v) * 100) / 100;
+  const paise = Number.isInteger(amount) ? 0 : 2;
+  return `₹${amount.toLocaleString("en-IN", { minimumFractionDigits: paise, maximumFractionDigits: paise })}`;
+};
 
 /** Share text with the native share sheet when available, else copy it. Returns what happened. */
 export async function shareOrCopy(text: string, title?: string): Promise<"shared" | "copied" | "failed"> {

@@ -10,8 +10,8 @@ import { useGetSubscriptionsQuery } from "@/store/api/subscriptionsApi";
 import { useGetKhataEntriesQuery } from "@/store/api/khataApi";
 import { useGetGroupsQuery } from "@/store/api/groupsApi";
 import { Illustration } from "@/components/ui/illustration";
+import { fmtINR } from "@/lib/form";
 
-const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
 const PAGES = [
   { label: "Overview", href: "/dashboard" },
@@ -67,7 +67,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
           group: "Transactions",
           title: t.title,
           sub: `${t.merchant && t.merchant !== t.title ? `${t.merchant} · ` : ""}${t.date?.slice(0, 10)}`,
-          right: `${t.type === "income" ? "+" : "−"}${inr(t.amount)}`,
+          right: `${t.type === "income" ? "+" : "−"}${fmtINR(t.amount)}`,
           category: t.category,
           href: `/dashboard/expenses?q=${encodeURIComponent(t.title)}`,
         }))
@@ -76,13 +76,13 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
       ...bills
         .filter((b) => has(b.title, b.category, b.notes))
         .slice(0, 4)
-        .map((b) => ({ key: `b-${b.id}`, group: "Bills", title: b.title, sub: `${b.frequency} · due ${b.dueDate?.slice(0, 10)}`, right: inr(b.amount), category: b.category, href: "/dashboard/reminders" }))
+        .map((b) => ({ key: `b-${b.id}`, group: "Bills", title: b.title, sub: `${b.frequency} · due ${b.dueDate?.slice(0, 10)}`, right: fmtINR(b.amount), category: b.category, href: "/dashboard/reminders" }))
     );
     out.push(
       ...subs
         .filter((s) => has(s.name, s.category))
         .slice(0, 4)
-        .map((s) => ({ key: `s-${s.id}`, group: "Subscriptions", title: s.name, sub: `${s.billingCycle} · renews ${s.nextBillingDate?.slice(0, 10)}`, right: inr(s.amount), category: s.category, href: "/dashboard/subscriptions" }))
+        .map((s) => ({ key: `s-${s.id}`, group: "Subscriptions", title: s.name, sub: `${s.billingCycle} · renews ${s.nextBillingDate?.slice(0, 10)}`, right: fmtINR(s.amount), category: s.category, href: "/dashboard/subscriptions" }))
     );
     const people = [...new Set(khata.filter((k) => has(k.personName, k.phone, k.notes)).map((k) => k.personName))].slice(0, 4);
     out.push(...people.map((name) => ({ key: `k-${name}`, group: "Khata", title: name, sub: "Open ledger", href: `/dashboard/khata?person=${encodeURIComponent(name)}` })));

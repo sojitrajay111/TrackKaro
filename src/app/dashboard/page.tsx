@@ -23,6 +23,7 @@ import { CATEGORY_DEAL_SEARCH, DEAL_CATEGORIES, mapSearchResponseToDeals, type D
 import { resolveDealProductImage } from "@/lib/deal-images";
 import { formatTaskTime, taskTimeMinutes } from "@/lib/task-time";
 import { Illustration } from "@/components/ui/illustration";
+import { fmtINR } from "@/lib/form";
 
 interface CustomerSummary {
   id: string;
@@ -320,21 +321,21 @@ export default function DashboardOverviewPage() {
             {willGet > 0 ? (
               <>
                 <strong className="text-foreground font-bold">
-                  ₹{willGet.toLocaleString("en-IN")}
+                  {fmtINR(willGet)}
                 </strong>{" "}
                 to receive from {pendingCustomers[0]?.name ? `${pendingCustomers[0].name}${pendingCustomers.length > 1 ? ` +${pendingCustomers.length - 1} more` : ""}` : "Khata customers"} ·{" "}
               </>
             ) : monthlyIncome > 0 ? (
               <>
                 <strong className="text-foreground font-bold">
-                  ₹{monthlyIncome.toLocaleString("en-IN")}
+                  {fmtINR(monthlyIncome)}
                 </strong>{" "}
                 income tracked this month ·{" "}
               </>
             ) : (
               <>
                 <strong className="text-foreground font-bold">
-                  ₹{totalBalance.toLocaleString("en-IN")}
+                  {totalBalance < 0 ? "−" : ""}{fmtINR(totalBalance)}
                 </strong>{" "}
                 available balance ·{" "}
               </>
@@ -385,15 +386,15 @@ export default function DashboardOverviewPage() {
 
       {/* KPI row: four headline figures that count up (StatTile). */}
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile index={0} label="Balance" value={`₹${Math.round(totalBalance).toLocaleString("en-IN")}`} tone={totalBalance < 0 ? "bad" : undefined} note="All income minus spending" />
-        <StatTile index={1} label="Spent this month" value={`₹${Math.round(monthlySpent).toLocaleString("en-IN")}`} />
-        <StatTile index={2} label="Income this month" value={`₹${Math.round(monthlyIncome).toLocaleString("en-IN")}`} tone={monthlyIncome > 0 ? "good" : undefined} />
+        <StatTile index={0} label="Balance" value={`${totalBalance < 0 ? "−" : ""}${fmtINR(totalBalance)}`} tone={totalBalance < 0 ? "bad" : undefined} note="All income minus spending" />
+        <StatTile index={1} label="Spent this month" value={fmtINR(monthlySpent)} />
+        <StatTile index={2} label="Income this month" value={fmtINR(monthlyIncome)} tone={monthlyIncome > 0 ? "good" : undefined} />
         <StatTile
           index={3}
           label="Khata"
-          value={`₹${Math.round(willGet).toLocaleString("en-IN")}`}
+          value={fmtINR(willGet)}
           tone={willGet > 0 ? "good" : undefined}
-          note={willGive > 0 ? `You owe ₹${Math.round(willGive).toLocaleString("en-IN")}` : "To receive"}
+          note={willGive > 0 ? `You owe ${fmtINR(willGive)}` : "To receive"}
         />
       </dl>
 
@@ -467,7 +468,7 @@ export default function DashboardOverviewPage() {
                     </div>
                     <div className="flex items-center justify-between text-[14px] font-medium text-foreground-muted num">
                       <span>
-                        ₹{b.spent.toLocaleString("en-IN")} of ₹{b.limit.toLocaleString("en-IN")}
+                        {fmtINR(b.spent)} of {fmtINR(b.limit)}
                       </span>
                       <span className="font-bold text-foreground">{b.pct}%</span>
                     </div>
@@ -483,7 +484,7 @@ export default function DashboardOverviewPage() {
               <div className="flex items-center gap-2 truncate">
                 <span className="text-base shrink-0">📅</span>
                 <span className="font-semibold text-foreground truncate">
-                  Next due: {upcomingReminders[0].title} (₹{upcomingReminders[0].amount.toLocaleString("en-IN")})
+                  Next due: {upcomingReminders[0].title} ({fmtINR(upcomingReminders[0].amount)})
                 </span>
               </div>
               <Link href="/dashboard/calendar" className="font-bold text-foreground hover:underline shrink-0 ml-2">
@@ -515,10 +516,10 @@ export default function DashboardOverviewPage() {
             <div className="flex items-baseline justify-between pb-3 border-b border-border/50">
               <div>
                 <div className="text-2xl sm:text-3xl font-extrabold text-foreground num">
-                  ₹{monthlySpent.toLocaleString("en-IN")}
+                  {fmtINR(monthlySpent)}
                 </div>
                 <div className="text-[13px] font-medium text-foreground-muted mt-0.5">
-                  spent · ₹{monthlyIncome.toLocaleString("en-IN")} in
+                  spent · {fmtINR(monthlyIncome)} in
                 </div>
               </div>
             </div>
@@ -577,7 +578,7 @@ export default function DashboardOverviewPage() {
                       </span>
                       {u.amount != null && (
                         <span className={`shrink-0 font-extrabold num ${u.kind === "khata-in" ? "text-[var(--good)]" : "text-foreground"}`}>
-                          {u.kind === "khata-in" ? "+" : "−"}₹{Math.round(u.amount).toLocaleString("en-IN")}
+                          {u.kind === "khata-in" ? "+" : "−"}{fmtINR(u.amount)}
                         </span>
                       )}
                       {u.kind === "bill" ? (
@@ -653,14 +654,14 @@ export default function DashboardOverviewPage() {
             <div className="p-3 rounded-xl bg-pine/10 border border-pine/20">
               <div className="text-[13px] font-medium text-pine">You Will Get</div>
               <div className="text-xl font-extrabold text-pine num mt-0.5">
-                +₹{willGet.toLocaleString("en-IN")}
+                +{fmtINR(willGet)}
               </div>
             </div>
 
             <div className="p-3 rounded-xl bg-coral/10 border border-coral/20">
               <div className="text-[13px] font-medium text-coral">You Will Give</div>
               <div className="text-xl font-extrabold text-coral num mt-0.5">
-                −₹{willGive.toLocaleString("en-IN")}
+                −{fmtINR(willGive)}
               </div>
             </div>
           </div>
@@ -691,7 +692,7 @@ export default function DashboardOverviewPage() {
                     c.net >= 0 ? "text-pine" : "text-coral"
                   }`}
                 >
-                  {c.net >= 0 ? "+" : "−"}₹{Math.abs(c.net).toLocaleString("en-IN")}
+                  {c.net >= 0 ? "+" : "−"}{fmtINR(c.net)}
                 </div>
               </div>
             ))}
@@ -758,8 +759,8 @@ export default function DashboardOverviewPage() {
                           {d.title}
                         </b>
                         <span className="mt-0.5 flex items-baseline gap-2 text-[13px]">
-                          <b className="text-[15px] font-extrabold text-foreground num">₹{Math.round(price).toLocaleString("en-IN")}</b>
-                          {d.originalPrice > price && <span className="text-foreground-muted line-through num">₹{Math.round(d.originalPrice).toLocaleString("en-IN")}</span>}
+                          <b className="text-[15px] font-extrabold text-foreground num">{fmtINR(price)}</b>
+                          {d.originalPrice > price && <span className="text-foreground-muted line-through num">{fmtINR(d.originalPrice)}</span>}
                           <span className="truncate text-foreground-muted">{d.platform}</span>
                         </span>
                       </span>

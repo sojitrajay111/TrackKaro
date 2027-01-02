@@ -14,14 +14,13 @@ import {
   buildPeriod,
   dayKey,
   dayLabel,
-  fmt,
   monthKey,
   pctChange,
 } from "@/components/insights/spending-charts";
 import { useGetTransactionsQuery } from "@/store/api/transactionsApi";
 import { useGetBudgetsQuery, useSetBudgetMutation } from "@/store/api/budgetsApi";
 import { BudgetLimitModal } from "@/components/expenses/budget-limit-modal";
-import { apiErrorMessage } from "@/lib/form";
+import { apiErrorMessage, fmtINR } from "@/lib/form";
 import { CATEGORIES } from "@/lib/finance";
 import { useGetKhataEntriesQuery } from "@/store/api/khataApi";
 import type { CategoryName } from "@/store/types";
@@ -223,7 +222,7 @@ export default function SpendingInsightsPage() {
               Spending insights
             </h1>
             <p className="text-[16px] font-medium text-foreground-muted">
-              <b className="font-bold text-foreground">{fmt(period.spent)}</b> spent in the last {n} days
+              <b className="font-bold text-foreground">{fmtINR(period.spent)}</b> spent in the last {n} days
               {spentChange !== null && (
                 <>
                   {" "}· {spentChange > 0 ? "up" : spentChange < 0 ? "down" : "flat"}{" "}
@@ -265,22 +264,22 @@ export default function SpendingInsightsPage() {
           </div>
         ) : (
           <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Stat label="Spent" value={fmt(period.spent)} extra={<Delta value={spentChange} goodWhenUp={false} />} />
+            <Stat label="Spent" value={fmtINR(period.spent)} extra={<Delta value={spentChange} goodWhenUp={false} />} />
             <Stat
               label="Income"
-              value={fmt(period.income)}
+              value={fmtINR(period.income)}
               extra={<Delta value={pctChange(period.income, period.prevIncome)} goodWhenUp />}
             />
             <Stat
               label="Saved"
-              value={`${saved < 0 ? "−" : ""}${fmt(saved)}`}
+              value={`${saved < 0 ? "−" : ""}${fmtINR(saved)}`}
               extra={
                 savingsRate !== null && (
                   <small className="text-[14px] text-foreground-muted tabular-nums">{savingsRate}% of income</small>
                 )
               }
             />
-            <Stat label="Avg per day" value={fmt(period.spent / n)} />
+            <Stat label="Avg per day" value={fmtINR(Math.round(period.spent / n))} />
           </dl>
         )}
       </header>
@@ -315,7 +314,7 @@ export default function SpendingInsightsPage() {
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <p className="flex flex-wrap items-baseline gap-2">
-                <b className="text-[24px] font-extrabold tracking-[-0.035em] text-foreground num">{fmt(period.spent)}</b>
+                <b className="text-[24px] font-extrabold tracking-[-0.035em] text-foreground num">{fmtINR(period.spent)}</b>
                 <span className="text-[14px] text-foreground-muted">spent</span>
                 <Delta value={spentChange} goodWhenUp={false} suffix={` vs previous ${n} days`} />
               </p>
@@ -351,14 +350,14 @@ export default function SpendingInsightsPage() {
                           <th scope="row" className="py-2 px-2 text-left font-medium text-foreground">
                             {dayLabel(d.date)}
                           </th>
-                          <td className="py-2 px-2 text-right tabular-nums text-foreground">{fmt(d.cur)}</td>
-                          <td className="py-2 px-2 text-right tabular-nums text-foreground-muted">{fmt(d.prev)}</td>
+                          <td className="py-2 px-2 text-right tabular-nums text-foreground">{fmtINR(d.cur)}</td>
+                          <td className="py-2 px-2 text-right tabular-nums text-foreground-muted">{fmtINR(d.prev)}</td>
                           <td
                             className={`py-2 px-2 text-right tabular-nums font-semibold ${
                               diff > 0 ? "text-[var(--bad)]" : diff < 0 ? "text-[var(--good)]" : "text-foreground-muted"
                             }`}
                           >
-                            {diff === 0 ? "–" : `${diff > 0 ? "+" : "−"}${fmt(diff)}`}
+                            {diff === 0 ? "–" : `${diff > 0 ? "+" : "−"}${fmtINR(diff)}`}
                           </td>
                         </tr>
                       );
@@ -367,8 +366,8 @@ export default function SpendingInsightsPage() {
                   <tfoot className="text-foreground font-semibold">
                     <tr>
                       <th scope="row" className="py-2 px-2 text-left">Total</th>
-                      <td className="py-2 px-2 text-right tabular-nums">{fmt(period.spent)}</td>
-                      <td className="py-2 px-2 text-right tabular-nums">{fmt(period.prevSpent)}</td>
+                      <td className="py-2 px-2 text-right tabular-nums">{fmtINR(period.spent)}</td>
+                      <td className="py-2 px-2 text-right tabular-nums">{fmtINR(period.prevSpent)}</td>
                       <td className="py-2 px-2 text-right tabular-nums">
                         {spentChange === null ? "–" : `${spentChange > 0 ? "+" : spentChange < 0 ? "−" : ""}${Math.abs(spentChange)}%`}
                       </td>
@@ -452,8 +451,8 @@ export default function SpendingInsightsPage() {
                       </p>
                       <p className="text-[14px] text-foreground">
                         {alertBudget.spent > alertBudget.limit
-                          ? `You've gone past your ${fmt(alertBudget.limit)} limit by ${fmt(alertBudget.spent - alertBudget.limit)}. Cut back on non-essentials for the rest of the month.`
-                          : `${alertBudget.category} is at ${Math.round((alertBudget.spent / alertBudget.limit) * 100)}% of its limit with ${fmt(alertBudget.limit - alertBudget.spent)} left for ${daysLeft} ${daysLeft === 1 ? "day" : "days"}.`}
+                          ? `You've gone past your ${fmtINR(alertBudget.limit)} limit by ${fmtINR(alertBudget.spent - alertBudget.limit)}. Cut back on non-essentials for the rest of the month.`
+                          : `${alertBudget.category} is at ${Math.round((alertBudget.spent / alertBudget.limit) * 100)}% of its limit with ${fmtINR(alertBudget.limit - alertBudget.spent)} left for ${daysLeft} ${daysLeft === 1 ? "day" : "days"}.`}
                       </p>
                     </div>
                   </div>
@@ -462,8 +461,8 @@ export default function SpendingInsightsPage() {
                 <div className="mb-5">
                   <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                     <p className="flex flex-wrap items-baseline gap-x-2.5">
-                      <b className="text-[clamp(1.75rem,2.5vw,2.5rem)] font-extrabold tracking-[-0.045em] num text-foreground">{fmt(budgetSpent)}</b>
-                      <span className="font-bold text-foreground-muted">of {fmt(budgetLimit)}</span>
+                      <b className="text-[clamp(1.75rem,2.5vw,2.5rem)] font-extrabold tracking-[-0.045em] num text-foreground">{fmtINR(budgetSpent)}</b>
+                      <span className="font-bold text-foreground-muted">of {fmtINR(budgetLimit)}</span>
                     </p>
                     <p className="flex max-w-[520px] items-start gap-2 text-[15px] text-foreground-muted">
                       <svg
@@ -573,12 +572,12 @@ export default function SpendingInsightsPage() {
                           <b className="max-w-full truncate text-[17px] font-extrabold tracking-[-0.015em] text-foreground">{b.category}</b>
                           <span className="font-[650] text-foreground-muted">
                             <b className="font-extrabold num" style={{ color: over ? "var(--bad)" : "var(--text)" }}>
-                              {fmt(b.spent)}
+                              {fmtINR(b.spent)}
                             </b>{" "}
-                            of {fmt(b.limit)}
+                            of {fmtINR(b.limit)}
                           </span>
                           <small className="text-[14px]" style={{ color: over ? "var(--bad)" : "var(--muted)" }}>
-                            {over ? `${fmt(-left)} over the limit` : `${fmt(left)} left`}
+                            {over ? `${fmtINR(-left)} over the limit` : `${fmtINR(left)} left`}
                           </small>
                         </span>
                         {/* Limit controls (Kesta: nudge the limit up or down by a sensible step) */}
@@ -590,18 +589,18 @@ export default function SpendingInsightsPage() {
                               onClick={() => nudgeLimit(b.category, b.limit, -step)}
                               disabled={b.limit <= step}
                               className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] border border-border bg-surface text-foreground transition hover:bg-surface-muted disabled:opacity-40"
-                              aria-label={`Lower ${b.category} limit by ${fmt(step)}`}
+                              aria-label={`Lower ${b.category} limit by ${fmtINR(step)}`}
                             >
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                                 <path d="M5 12h14" />
                               </svg>
                             </button>
-                            <b className="min-w-[72px] text-center font-extrabold num text-foreground">{fmt(b.limit)}</b>
+                            <b className="min-w-[72px] text-center font-extrabold num text-foreground">{fmtINR(b.limit)}</b>
                             <button
                               type="button"
                               onClick={() => nudgeLimit(b.category, b.limit, step)}
                               className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] border border-border bg-surface text-foreground transition hover:bg-surface-muted disabled:opacity-40"
-                              aria-label={`Raise ${b.category} limit by ${fmt(step)}`}
+                              aria-label={`Raise ${b.category} limit by ${fmtINR(step)}`}
                             >
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                                 <path d="M12 5v14M5 12h14" />
@@ -658,7 +657,7 @@ export default function SpendingInsightsPage() {
                   <div
                     className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full"
                     role="img"
-                    aria-label={`${fmt(khataStats.settled)} settled, ${fmt(khataStats.pending)} pending`}
+                    aria-label={`${fmtINR(khataStats.settled)} settled, ${fmtINR(khataStats.pending)} pending`}
                   >
                     <i className="h-full rounded-full bg-primary" style={{ width: `${settledPct}%` }} />
                     <i className="h-full flex-1 rounded-full bg-[var(--amber)]" />
@@ -666,11 +665,11 @@ export default function SpendingInsightsPage() {
                   <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[14px] text-foreground-sub">
                     <span className="flex items-center gap-1.5">
                       <i className="h-2 w-2 rounded-full bg-primary" />
-                      <b className="tabular-nums text-foreground">{fmt(khataStats.settled)}</b> settled
+                      <b className="tabular-nums text-foreground">{fmtINR(khataStats.settled)}</b> settled
                     </span>
                     <span className="flex items-center gap-1.5">
                       <i className="h-2 w-2 rounded-full bg-[var(--amber)]" />
-                      <b className="tabular-nums text-foreground">{fmt(khataStats.pending)}</b> pending
+                      <b className="tabular-nums text-foreground">{fmtINR(khataStats.pending)}</b> pending
                     </span>
                   </div>
                 </div>
@@ -698,7 +697,7 @@ export default function SpendingInsightsPage() {
                               <span className="min-w-0 flex-1">
                                 <b className="block truncate text-[15px] font-bold text-foreground">{k.personName}</b>
                                 <small className="block truncate text-[13px] text-foreground-muted">
-                                  {fmt(k.amount)}
+                                  {fmtINR(k.amount)}
                                   {k.notes ? ` · ${k.notes}` : ""}
                                 </small>
                               </span>

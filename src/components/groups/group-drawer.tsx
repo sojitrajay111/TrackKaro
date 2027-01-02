@@ -5,9 +5,9 @@ import Link from "next/link";
 import { Drawer, useCountUp } from "@/components/ui/drawer";
 import { avatarTint, initialsOf } from "@/lib/avatar";
 import type { ExpenseGroup } from "@/store/types";
+import { fmtINR } from "@/lib/form";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const inr = (v: number) => `₹${Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
 function shortDate(d: string) {
   const [y, m, day] = (d || "").slice(0, 10).split("-").map(Number);
@@ -139,7 +139,7 @@ export function GroupDrawer({
             </span>
             <span className={`pill ${net > 0 ? "pill--good" : net < 0 ? "pill--bad" : "pill--faint"}`}>
               <i />
-              {net > 0 ? `You get ${inr(net)}` : net < 0 ? `You owe ${inr(net)}` : "Settled up"}
+              {net > 0 ? `You get ${fmtINR(net)}` : net < 0 ? `You owe ${fmtINR(net)}` : "Settled up"}
             </span>
           </div>
         </div>
@@ -148,7 +148,7 @@ export function GroupDrawer({
       {/* 2. Total spent (counts up) */}
       <div className="d-big">
         <small>Spent together</small>
-        <b className="num">{inr(Math.round(counted * 100) / 100)}</b>
+        <b className="num">{fmtINR(Math.round(counted * 100) / 100)}</b>
         <small>
           {expenses.length} {expenses.length === 1 ? "expense" : "expenses"}
           {g.createdAt ? ` · since ${shortDate(g.createdAt)}` : ""}
@@ -158,7 +158,7 @@ export function GroupDrawer({
       {/* 3. Last 12 months */}
       <div className="flex h-24 items-end gap-1.5" role="img" aria-label="Group spending each month, last 12 months">
         {months.map((m, i) => (
-          <span key={m.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${m.label}: ${inr(m.total)}`}>
+          <span key={m.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${m.label}: ${fmtINR(m.total)}`}>
             <span
               className="tk-bar w-full rounded-[5px_5px_2px_2px]"
               style={{
@@ -187,7 +187,7 @@ export function GroupDrawer({
         <div className="d-row">
           <span>Your balance</span>
           <span className="num" style={{ color: net > 0 ? "var(--good)" : net < 0 ? "var(--bad)" : undefined }}>
-            {net > 0 ? `Get ${inr(net)}` : net < 0 ? `Owe ${inr(net)}` : "₹0"}
+            {net > 0 ? `Get ${fmtINR(net)}` : net < 0 ? `Owe ${fmtINR(net)}` : "₹0"}
           </span>
         </div>
       </div>
@@ -249,7 +249,7 @@ export function GroupDrawer({
                     {shortDate(e.date)} · {e.isSettlement ? "Settlement" : `Paid by ${e.paidBy}`}
                   </small>
                 </span>
-                <b className="shrink-0 font-extrabold text-foreground num">{inr(e.totalAmount)}</b>
+                <b className="shrink-0 font-extrabold text-foreground num">{fmtINR(e.totalAmount)}</b>
               </div>
             ))}
           </div>

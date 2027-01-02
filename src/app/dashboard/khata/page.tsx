@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Modal, ModalField, ModalFooter, ModalSegmentedPicker } from "@/components/ui/modal";
 import { GroupFormModal, JoinGroupModal } from "@/components/groups/group-modals";
 import { SplitFriendsModal } from "@/components/khata/split-friends-modal";
-import { inputCls, todayKey, apiErrorMessage } from "@/lib/form";
+import { apiErrorMessage, fmtINR, inputCls, todayKey } from "@/lib/form";
 import { khataReminderMessage } from "@/lib/khata-message";
 import { useAppSelector } from "@/store";
 import { OnQueryParam } from "@/components/ui/query-param";
@@ -121,15 +121,6 @@ export default function KhataPage() {
 
   // Form State for Join Group
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-
-  // Currency Formatter
-  const fmt = (n: number) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(Math.abs(n));
-  };
 
   // 1. Overall Balance Metrics
   const { totalYouWillGet, totalYouWillGive, netOverallBalance } = useMemo(() => {
@@ -370,8 +361,8 @@ export default function KhataPage() {
             {subTab === "personal" ? (
               <>
                 <b className="font-bold text-foreground">{customerSummaries.length}</b> {customerSummaries.length === 1 ? "person" : "people"} ·{" "}
-                <b className="font-bold text-[var(--good)]">{fmt(totalYouWillGet)}</b> to receive ·{" "}
-                <b className="font-bold text-[var(--bad)]">{fmt(totalYouWillGive)}</b> to pay
+                <b className="font-bold text-[var(--good)]">{fmtINR(totalYouWillGet)}</b> to receive ·{" "}
+                <b className="font-bold text-[var(--bad)]">{fmtINR(totalYouWillGive)}</b> to pay
               </>
             ) : (
               <>
@@ -493,11 +484,11 @@ export default function KhataPage() {
           <dl className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             <div className={tile}>
               <dt className={tileLabel}>You will get</dt>
-              <dd className={`${tileValue} text-[var(--good)]`}>{loadingKhata ? <Skeleton className="mt-1 h-7 w-24" /> : fmt(totalYouWillGet)}</dd>
+              <dd className={`${tileValue} text-[var(--good)]`}>{loadingKhata ? <Skeleton className="mt-1 h-7 w-24" /> : fmtINR(totalYouWillGet)}</dd>
             </div>
             <div className={tile}>
               <dt className={tileLabel}>You will give</dt>
-              <dd className={`${tileValue} text-[var(--bad)]`}>{loadingKhata ? <Skeleton className="mt-1 h-7 w-24" /> : fmt(totalYouWillGive)}</dd>
+              <dd className={`${tileValue} text-[var(--bad)]`}>{loadingKhata ? <Skeleton className="mt-1 h-7 w-24" /> : fmtINR(totalYouWillGive)}</dd>
             </div>
             <div className={`${tile} col-span-2 lg:col-span-1`}>
               <dt className={tileLabel}>Net · {openCount} open</dt>
@@ -506,7 +497,7 @@ export default function KhataPage() {
                   netOverallBalance > 0 ? "text-[var(--good)]" : netOverallBalance < 0 ? "text-[var(--bad)]" : "text-foreground"
                 }`}
               >
-                {loadingKhata ? <Skeleton className="mt-1 h-7 w-24" /> : `${netOverallBalance > 0 ? "+" : netOverallBalance < 0 ? "−" : ""}${fmt(netOverallBalance)}`}
+                {loadingKhata ? <Skeleton className="mt-1 h-7 w-24" /> : `${netOverallBalance > 0 ? "+" : netOverallBalance < 0 ? "−" : ""}${fmtINR(netOverallBalance)}`}
               </dd>
             </div>
           </dl>
@@ -604,7 +595,7 @@ export default function KhataPage() {
                           }`}
                         >
                           {isPositive ? "+" : isNegative ? "−" : ""}
-                          {fmt(cust.netBalance)}
+                          {fmtINR(cust.netBalance)}
                         </td>
                         <td className="hidden md:table-cell border-b border-border px-3 py-[11px] text-right whitespace-nowrap text-foreground-muted">
                           {shortDate(cust.lastDate)}
