@@ -64,18 +64,8 @@ export default function AdminPage() {
   }, [typed]);
 
   if (overview.isError && !overview.data) {
-    const err = overview.error as { status?: unknown; data?: unknown };
-    if (err.status === 403) {
-      return JSON.stringify(err.data ?? "").includes("ADMIN_EMAIL_UNPROVEN") ? (
-        <Notice
-          title="Confirm this email is yours"
-          body="Reset your password once using the code we email you. Then log in again and open this page."
-          href="/auth/forgot-password"
-          action="Reset password"
-        />
-      ) : (
-        <Notice title="Page not found" body="There's nothing here for your account." href="/dashboard" action="Go to dashboard" />
-      );
+    if ((overview.error as { status?: unknown }).status === 403) {
+      return <Notice title="Page not found" body="There's nothing here for your account." href="/dashboard" action="Go to dashboard" />;
     }
     return <Notice title="Couldn't load this page" body="Check your connection and try again." action="Try again" onClick={() => overview.refetch()} />;
   }
