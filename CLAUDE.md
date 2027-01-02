@@ -26,3 +26,6 @@ New domains: add a file under `src/store/api/` using `apiSlice.injectEndpoints`,
 
 ### Dashboard shell
 `src/app/dashboard/layout.tsx` wraps every dashboard page in `AuthGuard` and mounts the sidebar, header, `WelcomeTour`, `OfflineSync`, and `DesktopNotifications`. Only `<main>` scrolls; sidebar and header stay fixed.
+
+### Admin page
+`/admin` (`src/app/admin/`, `src/store/api/adminApi.ts`) is the owner's read-only page: totals, feature use and the user list. The backend decides who gets in (`ADMIN_EMAILS` plus a proven inbox); everyone else sees "Page not found". Nothing links to it, and it must never show anyone's money details.

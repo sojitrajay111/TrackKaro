@@ -20,8 +20,8 @@ const LEGAL_LINKS = [
 export function Footer() {
   const pathname = usePathname();
 
-  // The dashboard and the sign-in screens have no marketing footer.
-  if (pathname?.startsWith("/dashboard") || pathname?.startsWith("/auth")) {
+  // The dashboard, the admin page and the sign-in screens have no marketing footer.
+  if (pathname?.startsWith("/dashboard") || pathname?.startsWith("/auth") || pathname?.startsWith("/admin")) {
     return null;
   }
 

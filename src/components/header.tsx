@@ -23,8 +23,8 @@ export function Header() {
   const isAuthenticated = mounted && auth.isAuthenticated;
   const user = mounted ? auth.user : null;
 
-  // The dashboard and the sign-in screens have their own chrome.
-  if (pathname?.startsWith("/dashboard") || pathname?.startsWith("/auth")) {
+  // The dashboard, the admin page and the sign-in screens have their own chrome.
+  if (pathname?.startsWith("/dashboard") || pathname?.startsWith("/auth") || pathname?.startsWith("/admin")) {
     return null;
   }
 
