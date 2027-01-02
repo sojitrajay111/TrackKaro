@@ -147,7 +147,7 @@ export function Hero() {
 
         <div className="relative">
           <ProductPreview />
-          <Illustration name="person-receiving-money" height={112} className="absolute bottom-0 left-2 hidden sm:inline-block" />
+          <Illustration name="person-receiving-money" height={112} className="absolute bottom-0 left-2 max-sm:hidden" />
         </div>
       </div>
     </section>
